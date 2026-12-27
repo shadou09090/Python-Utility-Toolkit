@@ -4,15 +4,18 @@ import sys
 if os.name == "nt":
     os.system("")
 
-CYAN = "\033[96m"
-VERDE = "\033[92m"
-AMARILLO = "\033[93m"
-ROJO = "\033[91m"
-MAGENTA = "\033[95m"
-AZUL = "\033[94m"
-BLANCO = "\033[97m"
+# Paleta de terminal. Respeta NO_COLOR y los informes redirigidos.
+CYAN = "\033[38;2;66;204;186m"
+VERDE = "\033[38;2;113;207;158m"
+AMARILLO = "\033[38;2;240;186;101m"
+ROJO = "\033[38;2;245;125;133m"
+MAGENTA = "\033[38;2;140;169;221m"
+AZUL = "\033[38;2;103;143;171m"
+BLANCO = "\033[39m"
 NEGRITA = "\033[1m"
 RESET = "\033[0m"
+if "NO_COLOR" in os.environ or not getattr(sys.stdout, "isatty", lambda: False)():
+    CYAN = VERDE = AMARILLO = ROJO = MAGENTA = AZUL = BLANCO = NEGRITA = RESET = ""
 
 
 def xor_cipher(data: bytes, key: bytes) -> bytes:
@@ -59,15 +62,14 @@ def descifrar(mensaje_cifrado_hex: str, llave_secreta: str) -> None:
 
 def main():
     while True:
-        print(f"\n{AZUL}{NEGRITA}╔════════════════════════════════════════════════════════════════════════════════════╗{RESET}")
-        print(f"{AZUL}{NEGRITA}║                   🔐 CIFRADOR Y DESCIFRADOR DE MENSAJES (XOR)                      ║{RESET}")
-        print(f"{AZUL}{NEGRITA}╚════════════════════════════════════════════════════════════════════════════════════╝{RESET}")
-        print(f"{AZUL}╠════════════════════════════════════════════════════════════════════════════════════╣{RESET}")
-        print(f"║  {VERDE}[1]{RESET} {BLANCO}🧪 Demostración automática (Prueba predefinida){RESET}                         ║")
-        print(f"║  {VERDE}[2]{RESET} {BLANCO}🔒 Cifrar texto plano a código Hexadecimal{RESET}                             ║")
-        print(f"║  {CYAN}[3]{RESET} {BLANCO}🔓 Descifrar código Hexadecimal a texto plano{RESET}                         ║")
-        print(f"║  {ROJO}[0]{RESET} {BLANCO}🚪 Salir del programa{RESET}                                                 ║")
-        print(f"{AZUL}╚════════════════════════════════════════════════════════════════════════════════════╝{RESET}\n")
+        print()
+        print(f"  {CYAN}{NEGRITA}CIFRADOR Y DESCIFRADOR DE MENSAJES (XOR){RESET}")
+        print(f"  {AZUL}{'─' * 54}{RESET}")
+        print(f"  {CYAN}{NEGRITA} 1{RESET}   Demostración automática (Prueba predefinida){RESET}")
+        print(f"  {CYAN}{NEGRITA} 2{RESET}   Cifrar texto plano a código Hexadecimal{RESET}")
+        print(f"  {CYAN}{NEGRITA} 3{RESET}   Descifrar código Hexadecimal a texto plano{RESET}")
+        print(f"  {CYAN}{NEGRITA} 0{RESET}   Salir del programa{RESET}")
+        print()
 
         opcion = input(f"{VERDE}{NEGRITA}Seleccione una opción (0-3): {RESET}").strip()
 

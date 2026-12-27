@@ -18,15 +18,18 @@ from typing import Dict, List, Tuple
 if os.name == "nt":
     os.system("")
 
-CYAN = "\033[96m"
-VERDE = "\033[92m"
-AMARILLO = "\033[93m"
-ROJO = "\033[91m"
-MAGENTA = "\033[95m"
-AZUL = "\033[94m"
-BLANCO = "\033[97m"
+# Paleta de terminal. Respeta NO_COLOR y los informes redirigidos.
+CYAN = "\033[38;2;66;204;186m"
+VERDE = "\033[38;2;113;207;158m"
+AMARILLO = "\033[38;2;240;186;101m"
+ROJO = "\033[38;2;245;125;133m"
+MAGENTA = "\033[38;2;140;169;221m"
+AZUL = "\033[38;2;103;143;171m"
+BLANCO = "\033[39m"
 NEGRITA = "\033[1m"
 RESET = "\033[0m"
+if "NO_COLOR" in os.environ or not getattr(sys.stdout, "isatty", lambda: False)():
+    CYAN = VERDE = AMARILLO = ROJO = MAGENTA = AZUL = BLANCO = NEGRITA = RESET = ""
 
 NOMBRE_ARCHIVO_REQ = "requirements.txt"
 
@@ -200,19 +203,18 @@ def mostrar_menu(programas: List[ProgramaDependencias], todas_las_deps: List[str
     faltantes_globales = [p for p in todas_las_deps if not paquete_esta_instalado(p)]
     instalados_count = len(todas_las_deps) - len(faltantes_globales)
 
-    print(f"\n{AZUL}{NEGRITA}╔════════════════════════════════════════════════════════════════════════════════════╗{RESET}")
-    print(f"{AZUL}{NEGRITA}║                   📦 GESTOR DE INSTALACIÓN DE DEPENDENCIAS (PIP)                   ║{RESET}")
-    print(f"{AZUL}{NEGRITA}╚════════════════════════════════════════════════════════════════════════════════════╝{RESET}")
+    print()
+    print(f"  {CYAN}{NEGRITA}GESTOR DE INSTALACIÓN DE DEPENDENCIAS (PIP){RESET}")
     print(f"  {CYAN}Intérprete activo:{RESET} {sys.executable}")
     print(f"  {CYAN}Estado de paquetes:{RESET} {VERDE}{instalados_count} instalados{RESET} | {AMARILLO if faltantes_globales else VERDE}{len(faltantes_globales)} faltantes{RESET} de {len(todas_las_deps)} totales")
-    print(f"{AZUL}╠════════════════════════════════════════════════════════════════════════════════════╣{RESET}")
+    print(f"  {AZUL}{'─' * 54}{RESET}")
 
     if faltantes_globales:
-        print(f"║  {VERDE}[ F]{RESET} {BLANCO}{NEGRITA}⚡ Instalar ÚNICAMENTE las {len(faltantes_globales)} dependencias faltantes{RESET}                    ║")
+        print(f"  {CYAN}{NEGRITA} F{RESET}   Instalar ÚNICAMENTE las {len(faltantes_globales)} dependencias faltantes{RESET}")
     else:
-        print(f"║  {VERDE}[ F]{RESET} {VERDE}✓ Todas las dependencias del proyecto ya están 100% instaladas{RESET}         ║")
+        print(f"  {CYAN}{NEGRITA} F{RESET}   {VERDE}✓ Todas las dependencias del proyecto ya están 100% instaladas{RESET}")
 
-    print(f"║  {MAGENTA}[ 1]{RESET} {BLANCO}🌟 Reinstalar / actualizar TODAS las {len(todas_las_deps)} dependencias del proyecto{RESET}     ║")
+    print(f"  {CYAN}{NEGRITA} 1{RESET}   Reinstalar / actualizar TODAS las {len(todas_las_deps)} dependencias del proyecto{RESET}")
     print(f"  {AZUL}{'─' * 80}{RESET}")
 
     for idx, prog in enumerate(programas, start=2):
@@ -229,8 +231,8 @@ def mostrar_menu(programas: List[ProgramaDependencias], todas_las_deps: List[str
             print(f"  {VERDE}[{idx:2d}]{RESET} {BLANCO}{prog.nombre:<45}{RESET} {badge_dep}")
 
     print(f"  {AZUL}{'─' * 80}{RESET}")
-    print(f"║  {ROJO}[ 0]{RESET} {BLANCO}🚪 Salir del instalador{RESET}                                                 ║")
-    print(f"{AZUL}╚════════════════════════════════════════════════════════════════════════════════════╝{RESET}\n")
+    print(f"  {CYAN}{NEGRITA} 0{RESET}   Salir del instalador{RESET}")
+    print()
 
 
 def main():

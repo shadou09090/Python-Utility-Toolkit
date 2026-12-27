@@ -19,3 +19,28 @@ Kit_herramientas/Desbloqueador_pdf_excel/Contraseñas/rockyou.txt
 *.tar.gz
 *.zip
 
+# Datos locales y resultados generados
+rockou.txt
+rockyou.txt
+/ciberseguridad/Boveda_claves/*
+!/ciberseguridad/Boveda_claves/*.py
+/ciberseguridad/Puertos/ruta_a_escanear*
+/ciberseguridad/Desbloqueador_pdf_excel/*/
+/Kit_herramientas/Ping_Logger/hosts_entrada/
+/Kit_herramientas/Ping_Logger/registros/
+/Kit_herramientas/Descargar_video_YT/videos_descargado/
+/Kit_herramientas/Compresor_removedor_fondos/new images/
+**/reportes/
+**/_duplicados_cuarentena/
+*.pdf
+*.xlsx
+*.xls
+*.csv
+*.json
+*.jsonl
+*.txt
+!requirements.txt
+*.log
+*.password.txt
+*.tmp
+

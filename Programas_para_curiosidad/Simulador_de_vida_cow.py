@@ -6,15 +6,18 @@ import random
 if os.name == "nt":
     os.system("")
 
-CYAN = "\033[96m"
-VERDE = "\033[92m"
-AMARILLO = "\033[93m"
-ROJO = "\033[91m"
-MAGENTA = "\033[95m"
-AZUL = "\033[94m"
-BLANCO = "\033[97m"
+# Paleta de terminal. Respeta NO_COLOR y los informes redirigidos.
+CYAN = "\033[38;2;66;204;186m"
+VERDE = "\033[38;2;113;207;158m"
+AMARILLO = "\033[38;2;240;186;101m"
+ROJO = "\033[38;2;245;125;133m"
+MAGENTA = "\033[38;2;140;169;221m"
+AZUL = "\033[38;2;103;143;171m"
+BLANCO = "\033[39m"
 NEGRITA = "\033[1m"
 RESET = "\033[0m"
+if "NO_COLOR" in os.environ or not getattr(sys.stdout, "isatty", lambda: False)():
+    CYAN = VERDE = AMARILLO = ROJO = MAGENTA = AZUL = BLANCO = NEGRITA = RESET = ""
 
 FILAS = 22
 COLUMNAS = 40
@@ -57,9 +60,8 @@ def imprimir_tablero(tablero, generacion, filas, columnas, celda_color=VERDE):
     vivas = sum(sum(fila) for fila in tablero)
     densidad = (vivas / (filas * columnas)) * 100
 
-    print(f"{AZUL}{NEGRITA}╔════════════════════════════════════════════════════════════════════════════════════╗{RESET}")
-    print(f"{AZUL}{NEGRITA}║                   🧬 SIMULADOR DEL JUEGO DE LA VIDA DE CONWAY                      ║{RESET}")
-    print(f"{AZUL}{NEGRITA}╚════════════════════════════════════════════════════════════════════════════════════╝{RESET}")
+    print()
+    print(f"  {CYAN}{NEGRITA}SIMULADOR DEL JUEGO DE LA VIDA DE CONWAY{RESET}")
     print(
         f"  {CYAN}Generación:{RESET} {BLANCO}{generacion:<6}{RESET} | "
         f"{CYAN}Células vivas:{RESET} {VERDE}{vivas:<5}{RESET} | "
@@ -142,17 +144,16 @@ def patron_gosper_gun():
 def main():
     while True:
         limpiar_pantalla()
-        print(f"\n{AZUL}{NEGRITA}╔════════════════════════════════════════════════════════════════════════════════════╗{RESET}")
-        print(f"{AZUL}{NEGRITA}║                   🧬 SIMULADOR DEL JUEGO DE LA VIDA DE CONWAY                      ║{RESET}")
-        print(f"{AZUL}{NEGRITA}╚════════════════════════════════════════════════════════════════════════════════════╝{RESET}")
+        print()
+        print(f"  {CYAN}{NEGRITA}SIMULADOR DEL JUEGO DE LA VIDA DE CONWAY{RESET}")
         print(f"  {CYAN}Matriz universal:{RESET} {FILAS} Filas x {COLUMNAS} Columnas (Toroidal)")
-        print(f"{AZUL}╠════════════════════════════════════════════════════════════════════════════════════╣{RESET}")
-        print(f"║  {VERDE}[1]{RESET} {BLANCO}🎲 Sopa primordial aleatoria (Caos y auto-organización){RESET}                 ║")
-        print(f"║  {CYAN}[2]{RESET} {BLANCO}🚀 Planeador / Glider (Nave espacial autónoma en movimiento){RESET}           ║")
-        print(f"║  {MAGENTA}[3]{RESET} {BLANCO}🌟 Oscilador Pulsar (Estructura periódica de 3 fases){RESET}                   ║")
-        print(f"║  {AMARILLO}[4]{RESET} {BLANCO}💥 Cañón de planeadores de Gosper (Fábrica infinita de naves){RESET}           ║")
-        print(f"║  {ROJO}[0]{RESET} {BLANCO}🚪 Salir del programa{RESET}                                                 ║")
-        print(f"{AZUL}╚════════════════════════════════════════════════════════════════════════════════════╝{RESET}\n")
+        print(f"  {AZUL}{'─' * 54}{RESET}")
+        print(f"  {CYAN}{NEGRITA} 1{RESET}   Sopa primordial aleatoria (Caos y auto-organización){RESET}")
+        print(f"  {CYAN}{NEGRITA} 2{RESET}   Planeador / Glider (Nave espacial autónoma en movimiento){RESET}")
+        print(f"  {CYAN}{NEGRITA} 3{RESET}   Oscilador Pulsar (Estructura periódica de 3 fases){RESET}")
+        print(f"  {CYAN}{NEGRITA} 4{RESET}   Cañón de planeadores de Gosper (Fábrica infinita de naves){RESET}")
+        print(f"  {CYAN}{NEGRITA} 0{RESET}   Salir del programa{RESET}")
+        print()
 
         opcion = input(f"{VERDE}{NEGRITA}Seleccione un patrón para iniciar (0-4): {RESET}").strip()
 
@@ -172,5 +173,107 @@ def main():
             time.sleep(1)
 
 
+def escritorio():
+    import tkinter as tk
+
+    ventana = tk.Tk()
+    ventana.title("Juego de la vida · Conway")
+    fondo, tinta, verde = "#F4F6FA", "#17243B", "#176B61"
+    ventana.configure(bg=fondo)
+    ventana.minsize(690, 490)
+    ventana.option_add("*Font", "{Segoe UI} 10")
+    barra = tk.Frame(ventana, bg=fondo)
+    barra.pack(fill="x", padx=22, pady=16)
+    tk.Label(barra, text="Juego de la vida", font=("Segoe UI", 19, "bold"),
+             fg=tinta, bg=fondo).pack(side="left")
+    estado = tk.StringVar()
+    tk.Label(barra, textvariable=estado, fg=verde, bg=fondo).pack(side="right")
+    controles = tk.Frame(ventana, bg=fondo)
+    controles.pack(side="bottom", fill="x", padx=22, pady=16)
+    lienzo = tk.Canvas(ventana, width=800, height=440, bg=tinta, highlightthickness=0)
+    lienzo.pack(fill="both", expand=True, padx=22)
+    patrones = {"Planeador": patron_glider, "Púlsar": patron_pulsar,
+                "Cañón de Gosper": patron_gosper_gun, "Aleatorio": patron_aleatorio,
+                "Vacío": crear_universo_vacio}
+    patron = tk.StringVar(value="Aleatorio")
+    tablero = patrones[patron.get()]()
+    generacion = 0
+    pendiente = None
+
+    def dibujar(evento=None):
+        ancho = lienzo.winfo_width() / COLUMNAS
+        alto = lienzo.winfo_height() / FILAS
+        lienzo.delete("all")
+        for i, fila in enumerate(tablero):
+            for j, viva in enumerate(fila):
+                lienzo.create_rectangle(j * ancho, i * alto, (j+1) * ancho, (i+1) * alto,
+                                        fill="#64DEBD" if viva else "#20324A", outline=tinta)
+        estado.set(f"Generación {generacion}    ·    {sum(map(sum, tablero))} células vivas")
+
+    def avanzar():
+        nonlocal tablero, generacion
+        tablero = siguiente_generacion(tablero, FILAS, COLUMNAS)
+        generacion += 1
+        dibujar()
+
+    def ciclo():
+        nonlocal pendiente
+        avanzar()
+        pendiente = ventana.after(round(1000 / velocidad.get()), ciclo)
+
+    def pausar():
+        nonlocal pendiente
+        if pendiente is not None:
+            ventana.after_cancel(pendiente)
+            pendiente = None
+        inicio.config(text="Iniciar")
+
+    def alternar():
+        if pendiente is None:
+            inicio.config(text="Pausar")
+            ciclo()
+        else:
+            pausar()
+
+    def cargar(nombre):
+        nonlocal tablero, generacion
+        pausar()
+        tablero = patrones[nombre]()
+        generacion = 0
+        dibujar()
+
+    def editar(evento):
+        pausar()
+        i = evento.y * FILAS // lienzo.winfo_height()
+        j = evento.x * COLUMNAS // lienzo.winfo_width()
+        if 0 <= i < FILAS and 0 <= j < COLUMNAS:
+            tablero[i][j] ^= 1
+            dibujar()
+
+    inicio = tk.Button(controles, text="Iniciar", command=alternar, bg=verde, fg="white",
+                       activebackground="#10564E", activeforeground="white", width=10, relief="flat")
+    inicio.pack(side="left", ipady=4)
+    tk.Button(controles, text="Paso", command=lambda: (pausar(), avanzar()),
+              bg="white", fg=tinta, relief="flat").pack(side="left", padx=8, ipady=4)
+    selector = tk.OptionMenu(controles, patron, *patrones, command=cargar)
+    selector.config(bg="white", fg=tinta, relief="flat", width=15, highlightthickness=0)
+    selector.pack(side="left")
+    tk.Button(controles, text="Reiniciar", command=lambda: cargar(patron.get()),
+              bg="white", fg=tinta, relief="flat").pack(side="left", padx=8, ipady=4)
+    velocidad = tk.Scale(controles, from_=1, to=25, orient="horizontal", bg=fondo,
+                         fg=tinta, highlightthickness=0, label="Pasos por segundo", length=155)
+    velocidad.set(8)
+    velocidad.pack(side="right")
+    lienzo.bind("<Configure>", dibujar)
+    lienzo.bind("<Button-1>", editar)
+    ventana.mainloop()
+
+
 if __name__ == "__main__":
-    main()
+    if "--cli" in sys.argv:
+        main()
+    else:
+        try:
+            escritorio()
+        except ImportError:
+            main()

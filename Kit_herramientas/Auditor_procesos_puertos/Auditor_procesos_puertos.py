@@ -21,15 +21,18 @@ from pathlib import Path
 if os.name == "nt":
     os.system("")
 
-CYAN = "\033[96m"
-VERDE = "\033[92m"
-AMARILLO = "\033[93m"
-ROJO = "\033[91m"
-MAGENTA = "\033[95m"
-AZUL = "\033[94m"
-BLANCO = "\033[97m"
+# Paleta de terminal. Respeta NO_COLOR y los informes redirigidos.
+CYAN = "\033[38;2;66;204;186m"
+VERDE = "\033[38;2;113;207;158m"
+AMARILLO = "\033[38;2;240;186;101m"
+ROJO = "\033[38;2;245;125;133m"
+MAGENTA = "\033[38;2;140;169;221m"
+AZUL = "\033[38;2;103;143;171m"
+BLANCO = "\033[39m"
 NEGRITA = "\033[1m"
 RESET = "\033[0m"
+if "NO_COLOR" in os.environ or not getattr(sys.stdout, "isatty", lambda: False)():
+    CYAN = VERDE = AMARILLO = ROJO = MAGENTA = AZUL = BLANCO = NEGRITA = RESET = ""
 
 try:
     import psutil
@@ -578,18 +581,54 @@ def streamlit_app():
         page_icon="[*]",
         layout="wide",
     )
+    st.markdown("""
+        <style>
+        [data-testid="stMain"], .main {
+            background: linear-gradient(#8098c014, #8098c008);
+        }
+        [data-testid="stAppViewContainer"] h1 {
+            background: linear-gradient(110deg, #17243B, #176B61);
+            color: white;
+            font-size: clamp(1.45rem, 3vw, 2.1rem);
+            letter-spacing: -.025em;
+            border-radius: 16px;
+            padding: 1.2rem 1.5rem;
+        }
+        [data-testid="stSidebar"] { border-right: 1px solid #8195ad40; }
+        [data-testid="stMetric"], [data-testid="stFileUploaderDropzone"] {
+            background: #729aab12;
+            border: 1px solid #8195ad55;
+            border-radius: 14px;
+            padding: 1rem;
+        }
+        [data-testid="stFileUploaderDropzone"] { border-style: dashed; }
+        button[kind="primary"]:enabled, button[kind="primaryFormSubmit"]:enabled {
+            background: #176B61;
+            border-color: #176B61;
+            color: white;
+        }
+        button[kind="primary"]:enabled:hover { background: #10534c; }
+        button[role="tab"][aria-selected="true"] {
+            background: #176B61;
+            color: white;
+            border-radius: 9px 9px 0 0;
+            padding-inline: .85rem;
+        }
+        [data-baseweb="tab-highlight"] { background: #41ad9c; }
+        </style>
+    """, unsafe_allow_html=True)
 
-    st.title("Auditor de Procesos y Puertos")
+    st.title("Procesos y puertos")
     st.caption("Monitoreo de conexiones de red, procesos y puertos del sistema")
 
     # --- Sidebar ---
-    st.sidebar.header("Configuracion")
-    auto_refresh = st.sidebar.toggle("Auto-refresco", value=False)
+    st.sidebar.header("Configuración")
+    auto_refresh = st.sidebar.toggle("Actualizar automáticamente", value=False)
     if auto_refresh:
         intervalo_refresh = st.sidebar.slider("Intervalo (segundos)", 3, 30, 5)
         st.sidebar.info(f"Refrescando cada {intervalo_refresh} segundos")
 
-    seccion = st.sidebar.radio("Seccion", [
+    seccion = st.sidebar.radio("Sección", [
         "Conexiones de red",
         "Puertos de desarrollo",
         "Top procesos (RAM)",
@@ -600,7 +639,11 @@ def streamlit_app():
     # --- Funciones auxiliares Streamlit ---
     @st.cache_data(ttl=3)
     def cargar_conexiones():
-        return obtener_conexiones()
+        try:
+            return obtener_conexiones()
+        except (OSError, RuntimeError, psutil.Error) as error:
+            st.warning(f"El sistema no permitió consultar las conexiones. {error}")
+            st.stop()
 
     def df_conexiones(conexiones):
         if not conexiones:
@@ -637,7 +680,7 @@ def streamlit_app():
                     st.warning("Ingresa un numero de puerto valido")
 
             if filtro_proceso:
-                df = df[df["Proceso"].str.contains(filtro_proceso, case=False, na=False)]
+                df = df[df["Proceso"].str.contains(filtro_proceso, case=False, na=False, regex=False)]
 
             if filtro_estado:
                 df = df[df["Estado"].isin(filtro_estado)]
@@ -850,23 +893,22 @@ def menu_principal():
     """Menu principal del programa."""
     while True:
         limpiar_pantalla()
-        print(f"\n{AZUL}{NEGRITA}╔════════════════════════════════════════════════════════════════════════════════════╗{RESET}")
-        print(f"{AZUL}{NEGRITA}║                   🔍 AUDITOR DE PROCESOS Y PUERTOS LOCALES                         ║{RESET}")
-        print(f"{AZUL}{NEGRITA}╚════════════════════════════════════════════════════════════════════════════════════╝{RESET}")
-        print(f"{AZUL}╠════════════════════════════════════════════════════════════════════════════════════╣{RESET}")
-        print(f"║  {VERDE}[ 1]{RESET} {BLANCO}🌐 Listar todos los puertos en uso y sus procesos{RESET}                            ║")
-        print(f"║  {VERDE}[ 2]{RESET} {BLANCO}🎯 Consultar un puerto específico (ver qué PID lo usa){RESET}                       ║")
-        print(f"║  {VERDE}[ 3]{RESET} {BLANCO}⚡ Escaneo rápido de puertos de desarrollo (3000, 8080, etc.){RESET}                ║")
-        print(f"║  {CYAN}[ 4]{RESET} {BLANCO}🔍 Buscar conexiones por nombre de proceso (ej. python, node){RESET}             ║")
-        print(f"║  {AMARILLO}[ 5]{RESET} {BLANCO}🧠 Top 15 procesos por consumo de Memoria RAM{RESET}                               ║")
-        print(f"║  {AMARILLO}[ 6]{RESET} {BLANCO}⚡ Top 15 procesos por consumo de Procesador CPU{RESET}                             ║")
-        print(f"║  {ROJO}[ 7]{RESET} {BLANCO}🛑 Finalizar proceso por PID (Kill Process){RESET}                                ║")
-        print(f"║  {ROJO}[ 8]{RESET} {BLANCO}🔓 Liberar un puerto ocupado matando su proceso asociado{RESET}                    ║")
-        print(f"║  {CYAN}[ 9]{RESET} {BLANCO}🛡️  Modo vigilante (Monitoreo continuo en tiempo real){RESET}                        ║")
-        print(f"║  {VERDE}[10]{RESET} {BLANCO}💾 Exportar reporte completo de auditoría a JSON{RESET}                             ║")
-        print(f"║  {MAGENTA}[11]{RESET} {BLANCO}🌐 Iniciar Interfaz Gráfica Web (Streamlit){RESET}                                  ║")
-        print(f"║  {ROJO}[ 0]{RESET} {BLANCO}🚪 Salir del programa{RESET}                                                       ║")
-        print(f"{AZUL}╚════════════════════════════════════════════════════════════════════════════════════╝{RESET}\n")
+        print()
+        print(f"  {CYAN}{NEGRITA}AUDITOR DE PROCESOS Y PUERTOS LOCALES{RESET}")
+        print(f"  {AZUL}{'─' * 54}{RESET}")
+        print(f"  {CYAN}{NEGRITA} 1{RESET}   Listar todos los puertos en uso y sus procesos{RESET}")
+        print(f"  {CYAN}{NEGRITA} 2{RESET}   Consultar un puerto específico (ver qué PID lo usa){RESET}")
+        print(f"  {CYAN}{NEGRITA} 3{RESET}   Escaneo rápido de puertos de desarrollo (3000, 8080, etc.){RESET}")
+        print(f"  {CYAN}{NEGRITA} 4{RESET}   Buscar conexiones por nombre de proceso (ej. python, node){RESET}")
+        print(f"  {CYAN}{NEGRITA} 5{RESET}   Top 15 procesos por consumo de Memoria RAM{RESET}")
+        print(f"  {CYAN}{NEGRITA} 6{RESET}   Top 15 procesos por consumo de Procesador CPU{RESET}")
+        print(f"  {CYAN}{NEGRITA} 7{RESET}   Finalizar proceso por PID (Kill Process){RESET}")
+        print(f"  {CYAN}{NEGRITA} 8{RESET}   Liberar un puerto ocupado matando su proceso asociado{RESET}")
+        print(f"  {CYAN}{NEGRITA} 9{RESET}   Modo vigilante (Monitoreo continuo en tiempo real){RESET}")
+        print(f"  {CYAN}{NEGRITA}10{RESET}   Exportar reporte completo de auditoría a JSON{RESET}")
+        print(f"  {CYAN}{NEGRITA}11{RESET}   Iniciar Interfaz Gráfica Web (Streamlit){RESET}")
+        print(f"  {CYAN}{NEGRITA} 0{RESET}   Salir del programa{RESET}")
+        print()
 
         opcion = input(f"  {VERDE}{NEGRITA}Seleccione una opción (0-11): {RESET}").strip()
 

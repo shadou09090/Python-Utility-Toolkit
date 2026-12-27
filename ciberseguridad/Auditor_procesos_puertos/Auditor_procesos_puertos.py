@@ -835,27 +835,21 @@ def menu_principal():
     """Menu principal del programa."""
     while True:
         limpiar_pantalla()
-        print("""
- ============================================================
-       AUDITOR DE PROCESOS Y PUERTOS
- ============================================================
-
-   [1]  Listar todos los puertos en uso
-   [2]  Consultar un puerto especifico
-   [3]  Escaneo rapido de puertos de desarrollo
-   [4]  Buscar puertos por nombre de proceso
-   [5]  Top 15 procesos por consumo de RAM
-   [6]  Top 15 procesos por consumo de CPU
-   [7]  Matar proceso por PID
-   [8]  Liberar un puerto ocupado
-   [9]  Modo vigilante (monitoreo en tiempo real)
-  [10]  Exportar reporte completo a JSON
-  [11]  Interfaz interactiva (Web)
-   [0]  Salir
-
- ============================================================
-""")
-        opcion = input("  [?] Selecciona una opcion: ").strip()
+        print("\n  AUDITOR DE PROCESOS Y PUERTOS")
+        print("  " + "─" * 48)
+        print("   1   Listar todos los puertos en uso")
+        print("   2   Consultar un puerto específico")
+        print("   3   Escaneo rápido de puertos de desarrollo")
+        print("   4   Buscar puertos por nombre de proceso")
+        print("   5   Top 15 procesos por consumo de RAM")
+        print("   6   Top 15 procesos por consumo de CPU")
+        print("   7   Terminar proceso por PID")
+        print("   8   Liberar un puerto ocupado")
+        print("   9   Modo vigilante (monitoreo en tiempo real)")
+        print("  10   Exportar reporte completo a JSON")
+        print("  11   Abrir panel opcional en el navegador")
+        print("   0   Salir")
+        opcion = input("\n  Elige una opción: ").strip()
 
         opciones = {
             "1": listar_puertos,

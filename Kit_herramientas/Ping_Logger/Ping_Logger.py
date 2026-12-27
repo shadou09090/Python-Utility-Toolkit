@@ -22,15 +22,18 @@ from collections import defaultdict
 if os.name == "nt":
     os.system("")
 
-CYAN = "\033[96m"
-VERDE = "\033[92m"
-AMARILLO = "\033[93m"
-ROJO = "\033[91m"
-MAGENTA = "\033[95m"
-AZUL = "\033[94m"
-BLANCO = "\033[97m"
+# Paleta de terminal. Respeta NO_COLOR y los informes redirigidos.
+CYAN = "\033[38;2;66;204;186m"
+VERDE = "\033[38;2;113;207;158m"
+AMARILLO = "\033[38;2;240;186;101m"
+ROJO = "\033[38;2;245;125;133m"
+MAGENTA = "\033[38;2;140;169;221m"
+AZUL = "\033[38;2;103;143;171m"
+BLANCO = "\033[39m"
 NEGRITA = "\033[1m"
 RESET = "\033[0m"
+if "NO_COLOR" in os.environ or not getattr(sys.stdout, "isatty", lambda: False)():
+    CYAN = VERDE = AMARILLO = ROJO = MAGENTA = AZUL = BLANCO = NEGRITA = RESET = ""
 
 # ==============================================================================
 # Constantes y rutas
@@ -58,11 +61,10 @@ def pausa():
 def mostrar_encabezado(titulo: str):
     """Muestra un encabezado formateado."""
     limpiar_pantalla()
-    print(f"\n{AZUL}{NEGRITA}╔════════════════════════════════════════════════════════════════════════════════════╗{RESET}")
-    print(f"{AZUL}{NEGRITA}║         📶 PING LOGGER - MONITOR DE LATENCIA Y MICROCORTES DE RED                  ║{RESET}")
-    print(f"{AZUL}{NEGRITA}╚════════════════════════════════════════════════════════════════════════════════════╝{RESET}")
+    print()
+    print(f"  {CYAN}{NEGRITA}PING LOGGER - MONITOR DE LATENCIA Y MICROCORTES DE RED{RESET}")
     print(f"  {CYAN}📍 Módulo activo:{RESET} {VERDE}{titulo}{RESET} | {CYAN}📁 Registros:{RESET} ./registros/")
-    print(f"{AZUL}╠════════════════════════════════════════════════════════════════════════════════════╣{RESET}")
+    print(f"  {AZUL}{'─' * 54}{RESET}")
 
 
 def crear_directorios():
@@ -892,12 +894,48 @@ def interfaz_streamlit():
         page_icon="[*]",
         layout="wide",
     )
+    st.markdown("""
+        <style>
+        [data-testid="stMain"], .main {
+            background: linear-gradient(#8098c014, #8098c008);
+        }
+        [data-testid="stAppViewContainer"] h1 {
+            background: linear-gradient(110deg, #17243B, #176B61);
+            color: white;
+            font-size: clamp(1.45rem, 3vw, 2.1rem);
+            letter-spacing: -.025em;
+            border-radius: 16px;
+            padding: 1.2rem 1.5rem;
+        }
+        [data-testid="stSidebar"] { border-right: 1px solid #8195ad40; }
+        [data-testid="stMetric"], [data-testid="stFileUploaderDropzone"] {
+            background: #729aab12;
+            border: 1px solid #8195ad55;
+            border-radius: 14px;
+            padding: 1rem;
+        }
+        [data-testid="stFileUploaderDropzone"] { border-style: dashed; }
+        button[kind="primary"]:enabled, button[kind="primaryFormSubmit"]:enabled {
+            background: #176B61;
+            border-color: #176B61;
+            color: white;
+        }
+        button[kind="primary"]:enabled:hover { background: #10534c; }
+        button[role="tab"][aria-selected="true"] {
+            background: #176B61;
+            color: white;
+            border-radius: 9px 9px 0 0;
+            padding-inline: .85rem;
+        }
+        [data-baseweb="tab-highlight"] { background: #41ad9c; }
+        </style>
+    """, unsafe_allow_html=True)
 
-    st.title("Ping Logger - Monitor de Red")
-    st.markdown("---")
+    st.title("Monitor de red")
+    st.caption("Consulta la latencia, las pérdidas de paquetes y el historial de cada equipo.")
 
     # Sidebar de configuracion
-    st.sidebar.header("Configuracion")
+    st.sidebar.header("Configuración")
     hosts_input = st.sidebar.text_input(
         "Host(s) (separados por comas)", value="8.8.8.8"
     )
@@ -1091,17 +1129,17 @@ def menu_principal():
     while True:
         mostrar_encabezado("Menú Principal de Diagnóstico")
 
-        print(f"║  {VERDE}[ 1]{RESET} {BLANCO}📊 Monitoreo continuo de un solo host (con registro a CSV){RESET}             ║")
-        print(f"║  {VERDE}[ 2]{RESET} {BLANCO}⚡ Prueba rápida de conectividad y latencia{RESET}                                 ║")
-        print(f"║  {VERDE}[ 3]{RESET} {BLANCO}🌐 Monitorear múltiples hosts simultáneamente{RESET}                             ║")
-        print(f"║  {CYAN}[ 4]{RESET} {BLANCO}🔍 Detección automática de microcortes e inestabilidad de enlace{RESET}        ║")
-        print(f"║  {AMARILLO}[ 5]{RESET} {BLANCO}📈 Ver estadísticas de un registro CSV guardado{RESET}                          ║")
-        print(f"║  {AMARILLO}[ 6]{RESET} {BLANCO}📑 Generar reporte estructurado de disponibilidad (SLA){RESET}                  ║")
-        print(f"║  {CYAN}[ 7]{RESET} {BLANCO}🛣️  Traceroute y diagnóstico de ruta de saltos de red{RESET}                    ║")
-        print(f"║  {CYAN}[ 8]{RESET} {BLANCO}🔍 Resolver registros DNS de un dominio{RESET}                                  ║")
-        print(f"║  {MAGENTA}[ 9]{RESET} {BLANCO}🌐 Iniciar Interfaz Gráfica Web (Streamlit){RESET}                                  ║")
-        print(f"║  {ROJO}[ 0]{RESET} {BLANCO}🚪 Salir del programa{RESET}                                                       ║")
-        print(f"{AZUL}╚════════════════════════════════════════════════════════════════════════════════════╝{RESET}\n")
+        print(f"  {CYAN}{NEGRITA} 1{RESET}   Monitoreo continuo de un solo host (con registro a CSV){RESET}")
+        print(f"  {CYAN}{NEGRITA} 2{RESET}   Prueba rápida de conectividad y latencia{RESET}")
+        print(f"  {CYAN}{NEGRITA} 3{RESET}   Monitorear múltiples hosts simultáneamente{RESET}")
+        print(f"  {CYAN}{NEGRITA} 4{RESET}   Detección automática de microcortes e inestabilidad de enlace{RESET}")
+        print(f"  {CYAN}{NEGRITA} 5{RESET}   Ver estadísticas de un registro CSV guardado{RESET}")
+        print(f"  {CYAN}{NEGRITA} 6{RESET}   Generar reporte estructurado de disponibilidad (SLA){RESET}")
+        print(f"  {CYAN}{NEGRITA} 7{RESET}   Traceroute y diagnóstico de ruta de saltos de red{RESET}")
+        print(f"  {CYAN}{NEGRITA} 8{RESET}   Resolver registros DNS de un dominio{RESET}")
+        print(f"  {CYAN}{NEGRITA} 9{RESET}   Iniciar Interfaz Gráfica Web (Streamlit){RESET}")
+        print(f"  {CYAN}{NEGRITA} 0{RESET}   Salir del programa{RESET}")
+        print()
 
         opcion = input(f"  {VERDE}{NEGRITA}Seleccione una opción (0-9): {RESET}").strip()
 

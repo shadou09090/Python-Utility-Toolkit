@@ -13,15 +13,18 @@ from pathlib import Path
 if os.name == "nt":
     os.system("")
 
-CYAN = "\033[96m"
-VERDE = "\033[92m"
-AMARILLO = "\033[93m"
-ROJO = "\033[91m"
-MAGENTA = "\033[95m"
-AZUL = "\033[94m"
-BLANCO = "\033[97m"
+# Paleta de terminal. Respeta NO_COLOR y los informes redirigidos.
+CYAN = "\033[38;2;66;204;186m"
+VERDE = "\033[38;2;113;207;158m"
+AMARILLO = "\033[38;2;240;186;101m"
+ROJO = "\033[38;2;245;125;133m"
+MAGENTA = "\033[38;2;140;169;221m"
+AZUL = "\033[38;2;103;143;171m"
+BLANCO = "\033[39m"
 NEGRITA = "\033[1m"
 RESET = "\033[0m"
+if "NO_COLOR" in os.environ or not getattr(sys.stdout, "isatty", lambda: False)():
+    CYAN = VERDE = AMARILLO = ROJO = MAGENTA = AZUL = BLANCO = NEGRITA = RESET = ""
 
 try:
     import pandas as pd
@@ -395,7 +398,43 @@ def interfaz_web():
     import streamlit as st
 
     st.set_page_config(page_title="Convertidor de Tablas", layout="wide")
-    st.title("Convertidor de Tablas")
+    st.markdown("""
+        <style>
+        [data-testid="stMain"], .main {
+            background: linear-gradient(#8098c014, #8098c008);
+        }
+        [data-testid="stAppViewContainer"] h1 {
+            background: linear-gradient(110deg, #17243B, #176B61);
+            color: white;
+            font-size: clamp(1.45rem, 3vw, 2.1rem);
+            letter-spacing: -.025em;
+            border-radius: 16px;
+            padding: 1.2rem 1.5rem;
+        }
+        [data-testid="stSidebar"] { border-right: 1px solid #8195ad40; }
+        [data-testid="stMetric"], [data-testid="stFileUploaderDropzone"] {
+            background: #729aab12;
+            border: 1px solid #8195ad55;
+            border-radius: 14px;
+            padding: 1rem;
+        }
+        [data-testid="stFileUploaderDropzone"] { border-style: dashed; }
+        button[kind="primary"]:enabled, button[kind="primaryFormSubmit"]:enabled {
+            background: #176B61;
+            border-color: #176B61;
+            color: white;
+        }
+        button[kind="primary"]:enabled:hover { background: #10534c; }
+        button[role="tab"][aria-selected="true"] {
+            background: #176B61;
+            color: white;
+            border-radius: 9px 9px 0 0;
+            padding-inline: .85rem;
+        }
+        [data-baseweb="tab-highlight"] { background: #41ad9c; }
+        </style>
+    """, unsafe_allow_html=True)
+    st.title("Conversión de tablas")
     st.markdown("Convierte tablas desde **CSV**, **Excel** y **PDF** a formato **LaTeX** o **Markdown**.")
 
     archivo = st.file_uploader(
@@ -470,22 +509,21 @@ def menu_principal():
     _asegurar_directorios()
     while True:
         limpiar_pantalla()
-        print(f"\n{AZUL}{NEGRITA}╔════════════════════════════════════════════════════════════════════════════════════╗{RESET}")
-        print(f"{AZUL}{NEGRITA}║         📊 CONVERTIDOR DE TABLAS (CSV / EXCEL / PDF -> LATEX & MARKDOWN)           ║{RESET}")
-        print(f"{AZUL}{NEGRITA}╚════════════════════════════════════════════════════════════════════════════════════╝{RESET}")
+        print()
+        print(f"  {CYAN}{NEGRITA}CONVERTIDOR DE TABLAS (CSV / EXCEL / PDF -> LATEX & MARKDOWN){RESET}")
         print(f"  {CYAN}📁 Entrada:{RESET} tablas_entrada/ | {CYAN}📂 Salida:{RESET} tablas_generadas/")
-        print(f"{AZUL}╠════════════════════════════════════════════════════════════════════════════════════╣{RESET}")
-        print(f"║  {VERDE}[1]{RESET} {BLANCO}📄 Convertir CSV a LaTeX{RESET}                                               ║")
-        print(f"║  {VERDE}[2]{RESET} {BLANCO}📝 Convertir CSV a Markdown{RESET}                                            ║")
-        print(f"║  {VERDE}[3]{RESET} {BLANCO}📊 Convertir Excel (.xlsx) a LaTeX{RESET}                                     ║")
-        print(f"║  {VERDE}[4]{RESET} {BLANCO}📑 Convertir Excel (.xlsx) a Markdown{RESET}                                  ║")
-        print(f"║  {CYAN}[5]{RESET} {BLANCO}📑 Extraer tablas de un PDF y convertir a LaTeX{RESET}                         ║")
-        print(f"║  {CYAN}[6]{RESET} {BLANCO}📋 Extraer tablas de un PDF y convertir a Markdown{RESET}                      ║")
-        print(f"║  {AMARILLO}[7]{RESET} {BLANCO}👀 Vista previa de tabla formateada en la terminal{RESET}                      ║")
-        print(f"║  {MAGENTA}[8]{RESET} {BLANCO}⚡ Conversión por lotes (procesar todos los archivos){RESET}                   ║")
-        print(f"║  {MAGENTA}[9]{RESET} {BLANCO}🌐 Iniciar Interfaz Gráfica Web (Streamlit){RESET}                          ║")
-        print(f"║  {ROJO}[0]{RESET} {BLANCO}🚪 Salir del programa{RESET}                                                 ║")
-        print(f"{AZUL}╚════════════════════════════════════════════════════════════════════════════════════╝{RESET}\n")
+        print(f"  {AZUL}{'─' * 54}{RESET}")
+        print(f"  {CYAN}{NEGRITA} 1{RESET}   Convertir CSV a LaTeX{RESET}")
+        print(f"  {CYAN}{NEGRITA} 2{RESET}   Convertir CSV a Markdown{RESET}")
+        print(f"  {CYAN}{NEGRITA} 3{RESET}   Convertir Excel (.xlsx) a LaTeX{RESET}")
+        print(f"  {CYAN}{NEGRITA} 4{RESET}   Convertir Excel (.xlsx) a Markdown{RESET}")
+        print(f"  {CYAN}{NEGRITA} 5{RESET}   Extraer tablas de un PDF y convertir a LaTeX{RESET}")
+        print(f"  {CYAN}{NEGRITA} 6{RESET}   Extraer tablas de un PDF y convertir a Markdown{RESET}")
+        print(f"  {CYAN}{NEGRITA} 7{RESET}   Vista previa de tabla formateada en la terminal{RESET}")
+        print(f"  {CYAN}{NEGRITA} 8{RESET}   Conversión por lotes (procesar todos los archivos){RESET}")
+        print(f"  {CYAN}{NEGRITA} 9{RESET}   Iniciar Interfaz Gráfica Web (Streamlit){RESET}")
+        print(f"  {CYAN}{NEGRITA} 0{RESET}   Salir del programa{RESET}")
+        print()
 
         opcion = input(f"  {VERDE}{NEGRITA}Seleccione una opción (0-9): {RESET}").strip()
 

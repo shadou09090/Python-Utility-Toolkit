@@ -12,15 +12,18 @@ except ImportError:
 if os.name == "nt":
     os.system("")
 
-CYAN = "\033[96m"
-VERDE = "\033[92m"
-AMARILLO = "\033[93m"
-ROJO = "\033[91m"
-MAGENTA = "\033[95m"
-AZUL = "\033[94m"
-BLANCO = "\033[97m"
+# Paleta de terminal. Respeta NO_COLOR y los informes redirigidos.
+CYAN = "\033[38;2;66;204;186m"
+VERDE = "\033[38;2;113;207;158m"
+AMARILLO = "\033[38;2;240;186;101m"
+ROJO = "\033[38;2;245;125;133m"
+MAGENTA = "\033[38;2;140;169;221m"
+AZUL = "\033[38;2;103;143;171m"
+BLANCO = "\033[39m"
 NEGRITA = "\033[1m"
 RESET = "\033[0m"
+if "NO_COLOR" in os.environ or not getattr(sys.stdout, "isatty", lambda: False)():
+    CYAN = VERDE = AMARILLO = ROJO = MAGENTA = AZUL = BLANCO = NEGRITA = RESET = ""
 
 CARPETA_AUDIOS = Path(__file__).resolve().parent
 
@@ -106,17 +109,16 @@ def main():
     nombre_lang_actual = "Español"
 
     while True:
-        print(f"\n{AZUL}{NEGRITA}╔════════════════════════════════════════════════════════════════════════════════════╗{RESET}")
-        print(f"{AZUL}{NEGRITA}║                   🎙️ GENERADOR DE AUDIO Y VOZ POR TEXTO (TTS)                      ║{RESET}")
-        print(f"{AZUL}{NEGRITA}╚════════════════════════════════════════════════════════════════════════════════════╝{RESET}")
+        print()
+        print(f"  {CYAN}{NEGRITA}GENERADOR DE AUDIO Y VOZ POR TEXTO (TTS){RESET}")
         print(f"  {CYAN}🌐 Idioma activo:{RESET} {VERDE}{nombre_lang_actual} ({lang_actual}){RESET} | {CYAN}📁 Guardando en:{RESET} {CARPETA_AUDIOS}")
-        print(f"{AZUL}╠════════════════════════════════════════════════════════════════════════════════════╣{RESET}")
-        print(f"║  {VERDE}[1]{RESET} {BLANCO}✍️  Escribir texto y sintetizar a voz en MP3{RESET}                               ║")
-        print(f"║  {CYAN}[2]{RESET} {BLANCO}📄 Leer archivo de texto (.txt) y convertir a voz en MP3{RESET}                   ║")
-        print(f"║  {MAGENTA}[3]{RESET} {BLANCO}🌐 Cambiar idioma o dialecto de la voz{RESET}                                    ║")
-        print(f"║  {AMARILLO}[4]{RESET} {BLANCO}📂 Abrir carpeta de audios en el Explorador{RESET}                             ║")
-        print(f"║  {ROJO}[0]{RESET} {BLANCO}🚪 Salir del programa{RESET}                                                 ║")
-        print(f"{AZUL}╚════════════════════════════════════════════════════════════════════════════════════╝{RESET}\n")
+        print(f"  {AZUL}{'─' * 54}{RESET}")
+        print(f"  {CYAN}{NEGRITA} 1{RESET}   Escribir texto y sintetizar a voz en MP3{RESET}")
+        print(f"  {CYAN}{NEGRITA} 2{RESET}   Leer archivo de texto (.txt) y convertir a voz en MP3{RESET}")
+        print(f"  {CYAN}{NEGRITA} 3{RESET}   Cambiar idioma o dialecto de la voz{RESET}")
+        print(f"  {CYAN}{NEGRITA} 4{RESET}   Abrir carpeta de audios en el Explorador{RESET}")
+        print(f"  {CYAN}{NEGRITA} 0{RESET}   Salir del programa{RESET}")
+        print()
 
         opcion = input(f"{VERDE}{NEGRITA}Seleccione una opción (0-4): {RESET}").strip()
 

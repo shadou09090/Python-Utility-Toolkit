@@ -2,7 +2,7 @@
 
 Una colección completa y modular de scripts y herramientas en Python diseñadas para **auditoría de ciberseguridad**, **automatización de tareas cotidianas**, **gestión de procesos y redes**, **procesamiento de medios y documentos**, y **simulaciones algorítmicas**.
 
-Cada herramienta cuenta con una terminal interactiva de consola con menús de opciones o interfaz gráfica web (**Streamlit**) lista para usar. Además, las utilidades que leen y procesan ficheros disponen de carpetas dedicadas para organizar los archivos de entrada y los resultados generados.
+Abre el catálogo de escritorio con **python main.py**. Cada programa se puede ejecutar por separado desde su propio archivo Python. Además, las utilidades que leen y procesan ficheros disponen de carpetas dedicadas para organizar los archivos de entrada y los resultados generados.
 
 ---
 
@@ -71,8 +71,11 @@ Programas_utiles/
 El repositorio incluye un archivo principal interactivo (`main.py`) diseñado como el punto de entrada unificado para **probar, buscar, diagnosticar y ejecutar cualquiera de las herramientas** desde un único lugar, tanto en **terminal de comandos (CLI)** como mediante un **panel gráfico interactivo en Streamlit**:
 
 ```bash
-# Iniciar en Consola Interactiva (CLI):
+# Abrir el catálogo de escritorio (Tkinter):
 python main.py
+
+# Abrir el menú de terminal:
+python main.py --cli
 
 # Iniciar en Interfaz Gráfica Web (Streamlit):
 python main.py web
@@ -80,8 +83,20 @@ python main.py web
 streamlit run main.py
 ```
 
+El **Analizador de espacio** permite elegir una carpeta, consultar los archivos más grandes y exportar el resultado a CSV. En el **Juego de la vida**, haz clic para editar células, elige un patrón y ajusta los pasos por segundo. Usa `--cli` al ejecutar el simulador para volver a la terminal. Define `NO_COLOR=1` para desactivar los colores de los menús renovados.
+
+### Renombrar en lote
+
+Abre **Archivos → Renombrar en lote** o ejecuta `python Kit_herramientas/Renombrar_lote.py`. Selecciona varios archivos y añade un prefijo, un sufijo o una numeración. La vista previa muestra los conflictos antes de aplicar los cambios. Cada archivo conserva su carpeta y extensión.
+
+### Bóveda de claves
+
+Abre **Bóveda de claves** desde el catálogo de escritorio. Elige **2** y escribe el servicio, el usuario, la categoría o una etiqueta. Filtra con `★` para favoritos o `2fa` para cuentas con códigos. Selecciona el número de la lista filtrada. La opción **3** también permite actualizar etiquetas y favoritos.
+
+Tras diez intentos fallidos, la bóveda se bloquea durante quince minutos y conserva el archivo. El tiempo de espera persiste al cerrar el programa. Al volver a abrirla después de la espera, usa la contraseña maestra y el archivo de clave si lo tienes configurado.
+
 ### ✨ Características Principales:
-- 🧭 **Menú Categórico Interactivo:** Acceso directo con un solo número a cualquiera de las 18 herramientas del proyecto.
+- 🧭 **Menú Categórico Interactivo:** Acceso directo con un solo número a cualquiera de las herramientas del proyecto.
 - 🌐 **Panel Gráfico Web (Streamlit):** Dashboard interactivo con métricas, tarjetas visuales de cada herramienta, lanzamiento con un clic y visualización en tiempo real.
 - 🔍 **Buscador Inteligente (`B`):** Encuentra herramientas al instante por palabra clave (ej. `pdf`, `qr`, `red`, `video`, `wifi`, `cifrar`).
 - 🩺 **Diagnóstico de Salud (`D` o `python main.py --check`):** Comprueba automáticamente la integridad de los archivos y qué dependencias están instaladas o faltantes en tu entorno.
@@ -170,7 +185,7 @@ pip install -r requirements.txt
 * **Carpetas del programa:**
   - 📤 **Generación:** `ciberseguridad/encriptador/encriptado/` (carpeta donde se guardan los archivos protegidos).
 * **Dependencias:** `pypdf`, `cryptography`, `msoffcrypto-tool`, `streamlit`
-* **¿Qué hace?**  
+* **¿Qué hace?**
   Permite proteger y cifrar documentos confidenciales mediante estándares criptográficos de alta seguridad:
   - **PDF:** Cifrado con algoritmo AES-256 y permisos de usuario.
   - **Excel (`.xlsx`, `.xls`):** Protección estándar mediante `msoffcrypto`.
@@ -190,7 +205,7 @@ pip install -r requirements.txt
 #### 3. SpectraScan / NetRecon v3.0 (Escáner de Red y Auditor Web)
 * **Archivo:** [`ciberseguridad/Puertos/SpectraScan.py`](ciberseguridad/Puertos/SpectraScan.py)
 * **Dependencias:** Ninguna (Biblioteca estándar: `socket`, `ssl`, `concurrent.futures`, `urllib`).
-* **¿Qué hace?**  
+* **¿Qué hace?**
   Herramienta de reconocimiento de red y auditoría de seguridad perimetral para servidores y sitios web:
   - **Escaneo de Puertos Multihilo:** Comprueba puertos TCP concurrentemente con medición de latencia y captura de banners. Incluye perfiles para infraestructura básica, desarrollo web, bases de datos o rangos manuales.
   - **Auditoría TLS/SSL:** Extrae certificados, SANs, entidad emisora, validez temporal y suites de cifrado.
@@ -208,7 +223,7 @@ pip install -r requirements.txt
 #### 4. Gestor, Inyector y Limpiador de Metadatos EXIF
 * **Archivo:** [`ciberseguridad/metadatos.py`](ciberseguridad/metadatos.py)
 * **Dependencias:** `Pillow` (opcional: `streamlit` para Web UI)
-* **¿Qué hace?**  
+* **¿Qué hace?**
   Herramienta integral para auditar, inyectar y sanitizar metadatos en imágenes digitales de cualquier formato (JPEG, PNG, WEBP, TIFF, etc.):
   - **Inspección Sensible:** Extrae fabricante y modelo de cámara, software de edición, autor/artista, derechos de autor, fecha de captura y coordenadas GPS (generando un enlace directo a Google Maps y mapa interactivo en Web UI).
   - **Inyección y Edición de Metadatos:** Permite añadir o modificar metadatos completos en cualquier tipo de imagen: marca, modelo, software, autor, copyright, descripción, fecha/hora (con preset de hora actual), coordenadas GPS con conversión automática de grados decimales a DMS racionales y etiquetas personalizadas libres.
@@ -230,7 +245,7 @@ pip install -r requirements.txt
 #### 5. Cracker de Hashes SHA-256 por Fuerza Bruta / Diccionario
 * **Archivo:** [`ciberseguridad/Hash_fuerza_bruta.py`](ciberseguridad/Hash_fuerza_bruta.py)
 * **Dependencias:** Ninguna (Biblioteca estándar: `hashlib`, `time`, `typing`).
-* **¿Qué hace?**  
+* **¿Qué hace?**
   Compara una cadena hash SHA-256 contra un conjunto de contraseñas candidatas calculando el digest en tiempo real. Mide con precisión de microsegundos el tiempo transcurrido, intentos realizados y la tasa de velocidad (*hashrate* en H/s).
 * **Ejecución:**
   ```bash
@@ -242,7 +257,7 @@ pip install -r requirements.txt
 #### 6. Cifrador de Mensajes (XOR)
 * **Archivo:** [`ciberseguridad/Cifrador_de_mensajes.py`](ciberseguridad/Cifrador_de_mensajes.py)
 * **Dependencias:** Ninguna (Biblioteca estándar de Python).
-* **¿Qué hace?**  
+* **¿Qué hace?**
   Cifra y descifra mensajes de texto mediante la operación lógica simétrica XOR byte a byte con una clave secreta arbitraria, codificando la salida en hexadecimal para su transporte seguro.
 * **Ejecución:**
   ```bash
@@ -258,7 +273,7 @@ pip install -r requirements.txt
 * **Carpetas del programa:**
   - 📤 **Generación:** `reportes/` (exportación de informes completos en JSON).
 * **Dependencias:** `psutil`, `pandas`, `altair`, `streamlit`
-* **¿Qué hace?**  
+* **¿Qué hace?**
   Diagnóstico de sistema y red local: localiza qué proceso ocupa un puerto específico (ej. 3000, 5432, 8080), escanea puertos de desarrollo típicos (React, Django, Mongo, Redis), muestra rankings Top 15 de consumo de RAM/CPU, permite terminar procesos bloqueadores y ofrece un panel de control interactivo en **Streamlit**.
 * **Ejecución en consola (CLI):**
   ```bash
@@ -273,7 +288,7 @@ pip install -r requirements.txt
   - 📥 **Lectura:** `tablas_entrada/` (para colocar archivos CSV, Excel o PDF).
   - 📤 **Generación:** `tablas_generadas/` (donde se generan los ficheros `.tex` y `.md`).
 * **Dependencias:** `pandas`, `openpyxl`, `pymupdf`, `tabulate`, `streamlit`
-* **¿Qué hace?**  
+* **¿Qué hace?**
   Extrae tablas de hojas de cálculo, archivos delimitados y documentos PDF convirtiéndolas automáticamente a bloques de código LaTeX (con soporte estándar o `booktabs`) y tablas de Markdown listas para GitHub. Incluye previsualización y una aplicación web interactiva.
 * **Ejecución:**
   ```bash
@@ -288,7 +303,7 @@ pip install -r requirements.txt
   - 📥 **Lectura:** `archivos_a_respaldar/` (carpeta predeterminada para colocar datos a respaldar).
   - 📤 **Generación:** `respaldos/` (donde se generan los archivos `.zip` o `.tar.gz` y el manifiesto `.backup_manifest.json`).
 * **Dependencias:** `streamlit` (módulos de compresión son estándar).
-* **¿Qué hace?**  
+* **¿Qué hace?**
   Crea copias de seguridad completas o incrementales detectando archivos modificados o añadidos mediante la marca de tiempo `mtime`. Incluye exclusión de directorios pesados (`node_modules`, `.venv`, `.git`), rotación automática de copias antiguas y panel web para restauración.
 * **Ejecución:**
   ```bash
@@ -303,7 +318,7 @@ pip install -r requirements.txt
   - 📥 **Lectura:** `hosts_entrada/hosts.txt` (lista de IPs o dominios a monitorizar).
   - 📤 **Generación:** `registros/` (logs continuos en CSV y reportes de disponibilidad).
 * **Dependencias:** `pandas`, `streamlit`
-* **¿Qué hace?**  
+* **¿Qué hace?**
   Monitorea de forma continua paquetes ICMP registrando latencia y pérdida de paquetes. Incluye detector de microcortes con alertas en terminal, cálculo de estadísticas percentiles (P95) y un panel interactivo web con gráficas en tiempo real.
 * **Ejecución:**
   ```bash
@@ -317,7 +332,7 @@ pip install -r requirements.txt
 * **Carpetas del programa:**
   - 📤 **Generación:** `new images/`
 * **Dependencias:** `pymupdf`, `Pillow`, `rembg`, `streamlit`
-* **¿Qué hace?**  
+* **¿Qué hace?**
   Comprime documentos PDF e imágenes (JPG, PNG, WEBP) reduciendo drásticamente su peso, recorta fondos de fotografías mediante inteligencia artificial con el modelo `u2netp`, permite procesar lotes enteros y ofrece interfaz interactiva en Streamlit.
 * **Ejecución:**
   ```bash
@@ -329,11 +344,32 @@ pip install -r requirements.txt
 #### 12. Juntador de Archivos PDF
 * **Archivo:** [`Kit_herramientas/Juntador_pdf/Juntador_pdfs.py`](Kit_herramientas/Juntador_pdf/Juntador_pdfs.py)
 * **Dependencias:** `pypdf`
-* **¿Qué hace?**  
+* **¿Qué hace?**
   Escanea los archivos PDF presentes en el directorio seleccionado, los lista con su tamaño y páginas, y los fusiona en un único documento maestro de salida con nombre personalizable y apertura automática.
 * **Ejecución:**
   ```bash
   python Kit_herramientas/Juntador_pdf/Juntador_pdfs.py
+  ```
+
+---
+
+#### 12b. Compresor Profesional de Documentos PDF
+* **Archivo:** [`Kit_herramientas/Compresor_pdf/Compresor_pdfs.py`](Kit_herramientas/Compresor_pdf/Compresor_pdfs.py)
+* **Carpetas del programa:**
+  - 📤 **Generación:** `pdfs_comprimidos/` (o carpeta personalizada configurable)
+* **Dependencias:** `pymupdf` (opcional: `streamlit` para Web UI)
+* **¿Qué hace?**
+  Herramienta especializada para reducir el peso de documentos PDF de forma individual o por lotes:
+  - **Perfiles de Compresión:** Ligera (220 DPI), Equilibrada (150 DPI), Fuerte (100 DPI), Extrema con escala de grises (72 DPI) y modo Personalizado.
+  - **Optimización Profunda:** Recompresión de imágenes internas, recorte de fuentes no usadas (*subsetting*), flujos `deflate` + *Object Streams* y limpieza opcional de metadatos/miniaturas.
+  - **Doble Interfaz:** Menú decorado en terminal (CLI) e interfaz Web interactiva en **Streamlit** con descarga individual o en `.zip`.
+* **Ejecución:**
+  ```bash
+  # Menú interactivo en terminal (CLI)
+  python Kit_herramientas/Compresor_pdf/Compresor_pdfs.py
+
+  # Iniciar interfaz gráfica Web (Streamlit)
+  python Kit_herramientas/Compresor_pdf/Compresor_pdfs.py web
   ```
 
 ---
@@ -343,7 +379,7 @@ pip install -r requirements.txt
 * **Carpetas del programa:**
   - 📤 **Generación:** `videos_descargado/` (o ruta personalizada configurable)
 * **Dependencias:** `yt-dlp`, `imageio-ffmpeg` (opcional: `streamlit` para Web UI)
-* **¿Qué hace?**  
+* **¿Qué hace?**
   Herramienta avanzada para descargar y gestionar videos y pistas de audio de YouTube:
   - **Múltiples formatos:** Descarga en MP4 (máxima calidad, 1080p, 720p, 480p), WebM, MP3 (320 kbps), M4A y WAV sin pérdida.
   - **Gestión de rutas:** Permite cambiar la carpeta de descarga a cualquier directorio del sistema y restaurar la predeterminada con un solo comando.
@@ -362,14 +398,30 @@ pip install -r requirements.txt
 
 ---
 
-#### 14. Generador de Códigos QR Personalizados
+#### 14. Generador de Códigos QR Personalizados (Estudio de Diseño y Creador Avanzado)
 * **Archivo:** [`Kit_herramientas/Generador_QR/Generador_de_QR_por_link.py`](Kit_herramientas/Generador_QR/Generador_de_QR_por_link.py)
-* **Dependencias:** `qrcode`, `Pillow`
-* **¿Qué hace?**  
-  Genera imágenes PNG de códigos QR a partir de cualquier enlace web o texto, con paletas de color estilizadas (Negro/Blanco, Ámbar dorado, Azul tecnológico, Verde Matrix/Hacker, Púrpura neón o códigos Hex personalizados) y previsualización automática.
+* **Carpetas del programa:**
+  - 📤 **Generación:** `qrs_generados/`
+* **Dependencias:** `qrcode`, `Pillow` (opcional: `streamlit` para Web UI)
+* **¿Qué hace?**
+  Estudio integral de diseño y personalización de códigos QR profesionales:
+  - **Asistentes de Carga Útil:** Enlaces web (URLs), texto plano, configuración automática de redes Wi-Fi (SSID, clave, seguridad y ocultas), tarjetas de presentación de contactos vCard 3.0, chats directos de WhatsApp con mensaje predeterminado, y correos electrónicos (mailto con asunto/cuerpo).
+  - **Forma de Módulos (Píxeles):** Módulos redondeados modernos, puntos circulares, cuadrados espaciados (gapped), barras verticales, barras horizontales y cuadrados clásicos.
+  - **Estilo de Ojos / Marcadores:** Esquinas redondeadas, circulares o cuadradas.
+  - **Modos de Color y Gradientes:** Color sólido, gradientes radiales, gradientes cuadrados, gradientes lineales horizontales y verticales con soporte de paletas temáticas o códigos Hexadecimales.
+  - **Incrustación de Logotipos:** Inserción de logos PNG/JPG en el centro con marco protector blanco redondeado y ajuste automático de corrección de error al 30% (Nivel H).
+  - **Formatos de Exportación:** PNG de alta fidelidad, JPG fotográfico, PDF listo para impresión y SVG vectorial.
+  - **Vista Previa Inmediata:** Renderizado Unicode en consola (scannable directo desde la pantalla del terminal) y apertura del visor del sistema.
+  - **Doble Interfaz:** Menú decorado en terminal (CLI) y panel gráfico interactivo en **Streamlit**.
 * **Ejecución:**
   ```bash
+  # Menú interactivo en terminal (CLI)
   python Kit_herramientas/Generador_QR/Generador_de_QR_por_link.py
+
+  # Iniciar estudio gráfico interactivo Web (Streamlit)
+  python Kit_herramientas/Generador_QR/Generador_de_QR_por_link.py web
+  # o directamente:
+  streamlit run Kit_herramientas/Generador_QR/Generador_de_QR_por_link.py
   ```
 
 ---
@@ -377,7 +429,7 @@ pip install -r requirements.txt
 #### 15. Conversor de Texto a Voz (TTS con gTTS)
 * **Archivo:** [`Kit_herramientas/Genera_y_poner_audio_por_texto.py`](Kit_herramientas/Genera_y_poner_audio_por_texto.py)
 * **Dependencias:** `gTTS`
-* **¿Qué hace?**  
+* **¿Qué hace?**
   Transforma texto escrito directo o archivos `.txt` completos a voz sintetizada natural mediante la API de Google TTS, soporta múltiples idiomas y dialectos (Español, Inglés, Francés, Alemán, etc.), genera archivos `.mp3` con marca de tiempo y permite su reproducción inmediata.
 * **Ejecución:**
   ```bash
@@ -389,7 +441,7 @@ pip install -r requirements.txt
 #### 16. Organizador Inteligente de Directorios (Smart Organizer)
 * **Archivo:** [`Kit_herramientas/smart_organizer.py`](Kit_herramientas/smart_organizer.py)
 * **Dependencias:** `streamlit`
-* **¿Qué hace?**  
+* **¿Qué hace?**
   Clasifica automáticamente archivos de carpetas caóticas (Descargas, Escritorio) en categorías organizadas. Cuenta con modo simulación (*Dry Run*), modo centinela en tiempo real, función deshacer (*Undo*) e interfaz web en Streamlit.
 * **Ejecución:**
   ```bash
@@ -401,7 +453,7 @@ pip install -r requirements.txt
 #### 17. Escritor Automatizado de Mensajes (Auto-Typer Kernel C-Speed)
 * **Archivo:** [`Kit_herramientas/Escribir_mensajes.py`](Kit_herramientas/Escribir_mensajes.py)
 * **Dependencias:** `keyboard` (utiliza la API nativa de Windows `user32.SendInput` mediante `ctypes`).
-* **¿Qué hace?**  
+* **¿Qué hace?**
   Inyector de eventos de teclado ultrarrápido a nivel de kernel de Windows mediante estructuras directas en memoria C (`SendInput`). Diseñado para enviar ráfagas masivas de texto sin la lentitud de librerías emuladas:
   - **Inyección por bloques de memoria:** Precompila ráfagas de paquetes de eventos de teclado en arreglos nativos de C antes de transmitirlos.
   - **Parámetros interactivos:** Permite personalizar la frase deseada, la cantidad total de líneas (hasta 100,000 repeticiones) y el tiempo de espera previo para colocar el cursor en la ventana de destino.
@@ -420,7 +472,7 @@ pip install -r requirements.txt
 #### 18. Simulador del Juego de la Vida de Conway
 * **Archivo:** [`Programas_para_curiosidad/Simulador_de_vida_cow.py`](Programas_para_curiosidad/Simulador_de_vida_cow.py)
 * **Dependencias:** Ninguna (Biblioteca estándar de Python).
-* **¿Qué hace?**  
+* **¿Qué hace?**
   Implementación en consola del autómata celular de John Conway sobre una cuadrícula bidimensional animada en tiempo real. Cuenta con menú interactivo para seleccionar patrones clásicos (sopa primordial aleatoria, nave Planeador / Glider, oscilador Pulsar y cañón de planeadores de Gosper) junto a un HUD en vivo con métricas de generaciones y células vivas.
 * **Ejecución:**
   ```bash
@@ -442,15 +494,16 @@ pip install -r requirements.txt
 | **7** | **Descargador de Videos YouTube** | `Kit_herramientas/Descargar_video_YT/...` | `yt-dlp`, `imageio-ffmpeg`, `streamlit` |
 | **8** | **Gestor de Metadatos EXIF (Extractor / Inyector / Limpiador)** | `ciberseguridad/metadatos.py` | `Pillow`, `streamlit` |
 | **9** | **Escritor de Mensajes (Auto-Typer Kernel C-Speed)** | `Kit_herramientas/Escribir_mensajes.py` | `keyboard` |
-| **10** | **Generador de Códigos QR** | `Kit_herramientas/Generador_QR/...` | `qrcode`, `Pillow` |
+| **10** | **Generador de Códigos QR** | `Kit_herramientas/Generador_QR/...` | `qrcode`, `Pillow`, `streamlit` |
 | **11** | **Generador de Audio (TTS)** | `Kit_herramientas/Genera_y_poner_audio_por_texto.py` | `gTTS` |
 | **12** | **Organizador Inteligente** | `Kit_herramientas/smart_organizer.py` | `streamlit` |
 | **13** | **Optimizador PDFs / Imágenes** | `Kit_herramientas/Compresor_removedor_fondos/...` | `pymupdf`, `Pillow`, `rembg`, `streamlit` |
 | **14** | **Juntador de PDFs** | `Kit_herramientas/Juntador_pdf/Juntador_pdfs.py` | `pypdf` |
-| **15** | **Cifrador de Mensajes (XOR)** | `ciberseguridad/Cifrador_de_mensajes.py` | *Ninguna (Estándar)* |
-| **16** | **Cracker SHA-256** | `ciberseguridad/Hash_fuerza_bruta.py` | *Ninguna (Estándar)* |
-| **17** | **SpectraScan / NetRecon** | `ciberseguridad/Puertos/SpectraScan.py` | *Ninguna (Estándar)* |
-| **18** | **Juego de la Vida de Conway** | `Programas_para_curiosidad/Simulador_de_vida_cow.py` | *Ninguna (Estándar)* |
+| **15** | **Compresor Profesional de PDFs** | `Kit_herramientas/Compresor_pdf/Compresor_pdfs.py` | `pymupdf`, `streamlit` |
+| **16** | **Cifrador de Mensajes (XOR)** | `ciberseguridad/Cifrador_de_mensajes.py` | *Ninguna (Estándar)* |
+| **17** | **Cracker SHA-256** | `ciberseguridad/Hash_fuerza_bruta.py` | *Ninguna (Estándar)* |
+| **18** | **SpectraScan / NetRecon** | `ciberseguridad/Puertos/SpectraScan.py` | *Ninguna (Estándar)* |
+| **19** | **Juego de la Vida de Conway** | `Programas_para_curiosidad/Simulador_de_vida_cow.py` | *Ninguna (Estándar)* |
 
 ---
 

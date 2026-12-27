@@ -1,20 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""
-==============================================================================
-PROGRAMAS ÚTILES - CENTRO DE CONTROL Y LANZADOR PRINCIPAL
-==============================================================================
-Punto de entrada unificado para explorar, diagnosticar y ejecutar cualquiera
-de las herramientas y utilidades del repositorio.
-de las herramientas y utilidades del repositorio (tanto en consola CLI como
-mediante panel gráfico interactivo en Streamlit).
-==============================================================================
-"""
+"""Lanzador de escritorio de Programas útiles. Usa --cli para la terminal o --web para Streamlit."""
 
 import os
 import sys
 import subprocess
 import importlib.util
+import unicodedata
 from pathlib import Path
 from typing import List, Dict, Optional
 
@@ -22,15 +14,18 @@ from typing import List, Dict, Optional
 if os.name == "nt":
     os.system("")
 
-CYAN = "\033[96m"
-VERDE = "\033[92m"
-AMARILLO = "\033[93m"
-ROJO = "\033[91m"
-MAGENTA = "\033[95m"
-AZUL = "\033[94m"
-BLANCO = "\033[97m"
+# Paleta de terminal. Respeta NO_COLOR y los informes redirigidos.
+CYAN = "\033[38;2;66;204;186m"
+VERDE = "\033[38;2;113;207;158m"
+AMARILLO = "\033[38;2;240;186;101m"
+ROJO = "\033[38;2;245;125;133m"
+MAGENTA = "\033[38;2;140;169;221m"
+AZUL = "\033[38;2;103;143;171m"
+BLANCO = "\033[39m"
 NEGRITA = "\033[1m"
 RESET = "\033[0m"
+if "NO_COLOR" in os.environ or not getattr(sys.stdout, "isatty", lambda: False)():
+    CYAN = VERDE = AMARILLO = ROJO = MAGENTA = AZUL = BLANCO = NEGRITA = RESET = ""
 
 # Directorio raíz del proyecto
 PROYECTO_ROOT = Path(__file__).resolve().parent
@@ -81,6 +76,7 @@ PKG_A_MODULO = {
     "pillow": "PIL",
     "pymupdf": "fitz",
     "pypdf": "pypdf",
+    "pikepdf": "pikepdf",
     "pycryptodome": "Crypto",
     "msoffcrypto-tool": "msoffcrypto",
     "cryptography": "cryptography",
@@ -195,6 +191,15 @@ CATALOGO: List[Herramienta] = [
         dependencias=[],
         soporta_web=False,
     ),
+    Herramienta(
+        id_num=25,
+        categoria="Ciberseguridad y Privacidad",
+        nombre="Crakeador de pdfs y exels",
+        archivo="ciberseguridad/Desbloqueador_pdf_excel/Buscador.py",
+        descripcion="Desbloquea pdfs o exels que esten con clave la velocidad depende  de el prosesador y la targeta grafica que uses.",
+        dependencias=["pypdf", "msoffcrypto-tool", "pikepdf", "streamlit"],
+        soporta_web=True,
+    ),
     # -------------------------------------------------------------------------
     # KIT DE HERRAMIENTAS Y PRODUCTIVIDAD
     # -------------------------------------------------------------------------
@@ -268,7 +273,7 @@ CATALOGO: List[Herramienta] = [
         archivo="Kit_herramientas/Generador_QR/Generador_de_QR_por_link.py",
         descripcion="Creación de códigos QR de alta resolución con enlaces, textos, vCards y personalización visual.",
         dependencias=["qrcode", "pillow"],
-        soporta_web=False,
+        soporta_web=True,
     ),
     Herramienta(
         id_num=15,
@@ -282,6 +287,15 @@ CATALOGO: List[Herramienta] = [
     Herramienta(
         id_num=16,
         categoria="Kit de Herramientas y Productividad",
+        nombre="Compresor Profesional de Documentos PDF",
+        archivo="Kit_herramientas/Compresor_pdf/Compresor_pdfs.py",
+        descripcion="Compresión avanzada de PDFs individuales o por lotes con niveles configurables, escala de grises y limpieza interna.",
+        dependencias=["pymupdf"],
+        soporta_web=True,
+    ),
+    Herramienta(
+        id_num=17,
+        categoria="Kit de Herramientas y Productividad",
         nombre="Generador de Audio por Texto (TTS)",
         archivo="Kit_herramientas/Genera_y_poner_audio_por_texto.py",
         descripcion="Conversión de cadenas de texto a voz natural mediante síntesis TTS con reproducción automática.",
@@ -289,7 +303,7 @@ CATALOGO: List[Herramienta] = [
         soporta_web=False,
     ),
     Herramienta(
-        id_num=17,
+        id_num=18,
         categoria="Kit de Herramientas y Productividad",
         nombre="Escritor Automatizado de Mensajes (Auto-Typer)",
         archivo="Kit_herramientas/Escribir_mensajes.py",
@@ -301,14 +315,51 @@ CATALOGO: List[Herramienta] = [
     # CURIOSIDADES Y SIMULACIONES
     # -------------------------------------------------------------------------
     Herramienta(
-        id_num=18,
+        id_num=19,
         categoria="Curiosidades y Simulaciones",
         nombre="Simulador del Juego de la Vida de Conway",
         archivo="Programas_para_curiosidad/Simulador_de_vida_cow.py",
-        descripcion="Autómata celular interactivo en consola con simulación matemática de evolución y patrones oscilantes.",
+        descripcion="Dibuja células, carga patrones y controla la velocidad de la simulación de Conway.",
         dependencias=[],
         soporta_web=False,
     ),
+    Herramienta(
+        20, "Curiosidades y Simulaciones", "Pulsación periódica de Enter",
+        "Programas_para_curiosidad/TEST.py",
+        "Pulsa Enter cada minuto en la ventana activa. Usa L para pausar y Esc para terminar.",
+        ["pynput"],
+    ),
+    Herramienta(
+        21, "Ciberseguridad y Privacidad", "Bóveda de claves",
+        "ciberseguridad/Boveda_claves/Boveda_claves.py",
+        "Guarda y consulta credenciales en una bóveda local cifrada con una contraseña maestra.",
+        ["cryptography"],
+    ),
+    Herramienta(
+        22, "Ciberseguridad y Privacidad", "Generador de contraseñas",
+        "ciberseguridad/Generador_claves/Generador_claves.py",
+        "Genera contraseñas o frases de acceso y evalúa su fortaleza.",
+        [],
+    ),
+    Herramienta(
+        23, "Kit de Herramientas y Productividad", "Buscador de duplicados",
+        "Kit_herramientas/Buscador_duplicados/Buscador_duplicados.py",
+        "Localiza archivos con el mismo contenido y exporta los resultados para revisarlos.",
+        [],
+    ),
+    Herramienta(
+        24, "Kit de Herramientas y Productividad", "Analizador de espacio",
+        "Kit_herramientas/Analizador_espacio.py",
+        "Explora una carpeta para descubrir qué archivos ocupan más espacio en el disco.",
+        [],
+    ),
+    Herramienta(
+        26, "Kit de Herramientas y Productividad", "Renombrar en lote",
+        "Kit_herramientas/Renombrar_lote.py",
+        "Añade prefijos, sufijos y números a varios archivos. Revisa los nombres antes de aplicar los cambios.",
+        [],
+    ),
+
 ]
 
 
@@ -360,6 +411,14 @@ def verificar_e_instalar_dependencias(herramienta: Herramienta) -> bool:
         return False
 
 
+def etiqueta_interfaz(herramienta: Herramienta) -> str:
+    if herramienta.id_num in (24, 26):
+        return "[Escritorio]"
+    if herramienta.id_num == 19:
+        return "[Escritorio + CLI]"
+    return "[CLI + Web]" if herramienta.soporta_web else "[CLI]"
+
+
 def ejecutar_herramienta(herramienta: Herramienta):
     """Ejecuta la herramienta seleccionada en CLI o en Streamlit según la elección del usuario."""
     if not herramienta.existe_archivo():
@@ -394,6 +453,8 @@ def ejecutar_herramienta(herramienta: Herramienta):
     else:
         print(f"[*] Iniciando: {herramienta.nombre}...")
         cmd = [sys.executable, str(script_path)]
+        if herramienta.id_num == 19 and "--cli" in sys.argv:
+            cmd.append("--cli")
     print("-" * 65 + "\n")
 
     try:
@@ -440,7 +501,7 @@ def diagnostico_repositorio(pausar: bool = True):
         print(f"  {BLANCO}{h.id_num:<3}{RESET} {BLANCO}{h.nombre[:39]:<40}{RESET} {arch_str:<18} {deps_str}")
 
     print(f"  {AZUL}{'═' * 80}{RESET}")
-    print(f"  {VERDE if listos == total else AMARILLO}{NEGRITA}Estado global: {listos} de {total} programas 100% listos para usar de inmediato.{RESET}")
+    print(f"  {VERDE if listos == total else AMARILLO}{NEGRITA}Estado global: {listos} de {total} programas con archivo y dependencias detectados.{RESET}")
     print(f"  {AZUL}{'═' * 80}{RESET}")
     if pausar:
         esperar_enter(f"\n{BLANCO}Presione Enter para volver al menú principal...{RESET}")
@@ -471,7 +532,7 @@ def buscar_herramientas():
     print(f"  {VERDE}{NEGRITA}✓ Se encontraron {len(coincidencias)} herramientas coincidentes:{RESET}")
     print(f"{AZUL}{'═' * 80}{RESET}")
     for idx, h in enumerate(coincidencias, start=1):
-        web_badge = f"{CYAN}[CLI + Web]{RESET}" if h.soporta_web else f"{BLANCO}[CLI]{RESET}"
+        web_badge = f"{CYAN}{etiqueta_interfaz(h)}{RESET}"
         print(f"  {VERDE}[{idx}]{RESET} {BLANCO}{NEGRITA}{h.nombre}{RESET} {web_badge}")
         print(f"      {AMARILLO}↳{RESET} {h.descripcion}")
         print(f"      {CYAN}📁 Ruta:{RESET} {h.archivo}\n")
@@ -487,18 +548,16 @@ def buscar_herramientas():
 def mostrar_menu_principal():
     """Muestra el menú interactivo con todas las herramientas agrupadas por categorías."""
     limpiar_pantalla()
-    print(f"{AZUL}{NEGRITA}╔════════════════════════════════════════════════════════════════════════════════════╗{RESET}")
-    print(f"{AZUL}{NEGRITA}║         🛠️  PROGRAMAS ÚTILES - CENTRO DE CONTROL Y PRUEBAS CENTRALIZADO            ║{RESET}")
-    print(f"{AZUL}{NEGRITA}╚════════════════════════════════════════════════════════════════════════════════════╝{RESET}")
+    print(f"\n  {CYAN}{NEGRITA}Programas útiles{RESET}    ·    Catálogo de herramientas\n")
 
     cat_actual = None
     for h in CATALOGO:
         if h.categoria != cat_actual:
             cat_actual = h.categoria
-            print(f"\n  {MAGENTA}{NEGRITA}📌  {cat_actual.upper()}{RESET}")
+            print(f"\n  {MAGENTA}{NEGRITA}{cat_actual}{RESET}")
             print(f"  {AZUL}{'─' * 80}{RESET}")
 
-        badge = f"{CYAN}[CLI + Web]{RESET}" if h.soporta_web else f"{BLANCO}[CLI]{RESET}"
+        badge = f"{CYAN}{etiqueta_interfaz(h)}{RESET}"
         print(f"  {VERDE}[{h.id_num:2d}]{RESET} {BLANCO}{NEGRITA}{h.nombre:<48}{RESET} {badge:>12}")
         print(f"       {AMARILLO}↳{RESET} {BLANCO}{h.descripcion}{RESET}")
 
@@ -532,12 +591,12 @@ def run_streamlit_dashboard():
         .dash-header {
             font-size: 2.2rem;
             font-weight: 800;
-            color: #0D47A1;
+            color: #176B61;
             margin-bottom: 0.1rem;
         }
         .dash-sub {
             font-size: 1.05rem;
-            color: #555;
+            color: var(--text-color); opacity: .78;
             margin-bottom: 1.5rem;
         }
         .tool-card {
@@ -549,8 +608,8 @@ def run_streamlit_dashboard():
             box-shadow: 0 2px 4px rgba(0,0,0,0.04);
         }
         .badge-web {
-            background-color: #E3F2FD;
-            color: #1565C0;
+            background-color: #DDF2ED;
+            color: #176B61;
             font-weight: 600;
             padding: 2px 8px;
             border-radius: 4px;
@@ -754,10 +813,263 @@ def run_streamlit_dashboard():
                             st.error(f"Error al ejecutar pip:\n{res.stderr}")
 
 
+# Etiquetas cortas para la lista del escritorio. Los números del menú clásico
+# se conservan para que sigan funcionando los accesos por línea de comandos.
+SECCIONES = {
+    "Archivos": {
+        26: "Renombrar en lote",
+        24: "Analizador de espacio", 23: "Buscador de duplicados",
+        10: "Organizador de carpetas", 11: "Respaldos incrementales",
+        8: "Convertidor de tablas", 15: "Unir y editar PDF", 16: "Comprimir PDF",
+    },
+    "Multimedia": {
+        7: "Imágenes y fondos", 14: "Generador de códigos QR",
+        17: "Texto a voz", 13: "Descargas de YouTube",
+    },
+    "Privacidad": {
+        21: "Bóveda de claves", 22: "Generador de contraseñas",
+        3: "Cifrado de archivos", 5: "Cifrado XOR de mensajes", 1: "Metadatos de imágenes",
+        25: "Crakeador de pdfs y exels",
+    },
+    "Sistema": {
+        9: "Procesos y puertos locales", 12: "Monitor de latencia",
+        18: "Escritura automática", 20: "Pulsación periódica de Enter",
+        19: "Juego de la vida",
+    },
+}
+
+
+def normalizar(texto):
+    return "".join(c for c in unicodedata.normalize("NFD", texto.casefold())
+                   if not unicodedata.combining(c))
+
+
+def abrir_programa(script: Path):
+    """Cada utilidad conserva su carpeta de trabajo y su entrada interactiva."""
+    python = Path(sys.executable)
+    if python.name.lower() == "pythonw.exe":
+        python = python.with_name("python.exe")
+    # Las dos ventanas nativas no necesitan una consola adicional.
+    if os.name == "nt" and any(
+        h.id_num in (19, 24, 26) and h.ruta_absoluta == script for h in CATALOGO
+    ):
+        sin_consola = python.with_name("pythonw.exe")
+        if sin_consola.is_file() and importlib.util.find_spec("tkinter"):
+            subprocess.Popen([str(sin_consola), str(script)], cwd=script.parent)
+            return
+    comando = [str(python), str(script)]
+    if os.name == "nt":
+        subprocess.Popen(comando, cwd=script.parent, creationflags=subprocess.CREATE_NEW_CONSOLE)
+    elif sys.platform == "darwin":
+        import shlex
+        import json
+        linea = f"cd {shlex.quote(str(script.parent))} && {shlex.join(comando)}"
+        subprocess.Popen(["osascript", "-e", 'tell application "Terminal" to do script ' + json.dumps(linea, ensure_ascii=False)])
+    else:
+        import shutil
+        terminal = next((t for t in ("x-terminal-emulator", "gnome-terminal", "konsole", "xterm")
+                         if shutil.which(t)), None)
+        if not terminal:
+            raise OSError("Usa python main.py --cli desde una terminal.")
+        separador = "--" if terminal == "gnome-terminal" else "-e"
+        subprocess.Popen([terminal, separador, *comando], cwd=script.parent)
+
+
+def escritorio(ventana):
+    import tkinter as tk
+    from tkinter import ttk, messagebox
+
+    fondo, tinta, verde = "#F4F6FA", "#17243B", "#176B61"
+    tenue, blanco, borde = "#53637A", "#FFFFFF", "#DCE3EB"
+    fuente = "Segoe UI"
+    ventana.title("Programas útiles")
+    ventana.configure(bg=fondo)
+    ventana.geometry(f"{min(1020, ventana.winfo_screenwidth())}x{min(670, ventana.winfo_screenheight() - 60)}")
+    ventana.minsize(780, 530)
+
+    def etiqueta(padre, texto, tam=10, color=tinta, peso="normal"):
+        return tk.Label(padre, text=texto, font=(fuente, tam, peso), anchor="w",
+                        justify="left", bg=padre["bg"], fg=color, bd=0)
+
+    def boton(padre, texto, accion, principal=False):
+        base, hover = (verde, "#10564E") if principal else (blanco, "#E4F2F0")
+        color = blanco if principal else verde
+        control = tk.Button(padre, text=texto, command=accion, relief="flat", bd=0,
+                            font=(fuente, 10, "bold"), cursor="hand2", padx=12, pady=7,
+                            bg=base, fg=color, activebackground=hover, activeforeground=color)
+        control.bind("<Enter>", lambda e: control.configure(bg=hover))
+        control.bind("<Leave>", lambda e: control.configure(bg=base))
+        return control
+
+    barra = tk.Frame(ventana, bg=tinta, padx=24, pady=13)
+    barra.pack(fill="x")
+    etiqueta(barra, "Programas útiles", 17, blanco, "bold").pack(side="left")
+    boton(barra, "Gestionar paquetes", lambda: ejecutar(PROYECTO_ROOT / "instalar_dependencias.py")).pack(side="right")
+    cuerpo = tk.Frame(ventana, bg=fondo, padx=22, pady=18)
+    cuerpo.pack(fill="both", expand=True)
+    buscador = tk.Frame(cuerpo, bg=blanco, highlightthickness=1, highlightbackground=borde)
+    buscador.pack(fill="x")
+    etiqueta(buscador, "Buscar", 10, tenue, "bold").pack(side="left", padx=12)
+    consulta = tk.StringVar()
+    entrada = tk.Entry(buscador, textvariable=consulta, font=(fuente, 11), bg=blanco,
+                       fg=tinta, insertbackground=verde, relief="flat")
+    entrada.pack(side="left", fill="x", expand=True)
+    boton(buscador, "Limpiar", lambda: consulta.set("")).pack(side="right")
+    etiqueta(buscador, "Ctrl + F", 9, tenue).pack(side="right", padx=8)
+
+    filtros = tk.Frame(cuerpo, bg=fondo)
+    filtros.pack(fill="x", pady=13)
+    grupo = tk.StringVar(value="Todas")
+    for nombre in ["Todas", *SECCIONES]:
+        tk.Radiobutton(filtros, text=nombre, value=nombre, variable=grupo, indicatoron=False,
+                       relief="flat", offrelief="flat", bd=0, bg=fondo, fg=tinta,
+                       selectcolor="#CBEAE4", activebackground="#E4F2F0", cursor="hand2",
+                       font=(fuente, 10), padx=9, pady=5).pack(side="left", padx=(0, 4))
+    cantidad = etiqueta(filtros, "", 9, tenue)
+    cantidad.pack(side="right")
+
+    panel = tk.Frame(cuerpo, bg=blanco, highlightbackground=borde, highlightthickness=1)
+    panel.pack(expand=True, fill="both")
+    panel.columnconfigure(0, weight=1, uniform="panel")
+    panel.columnconfigure(2, weight=1, uniform="panel")
+    panel.rowconfigure(0, weight=1)
+    estilo = ttk.Style(ventana)
+    estilo.theme_use("clam")
+    estilo.configure("Catalogo.Treeview", font=(fuente, 11), foreground=tinta,
+                      background=blanco, rowheight=40, borderwidth=0, padding=5)
+    estilo.map("Catalogo.Treeview", background=[("selected", "#DDF2ED")], foreground=[("selected", verde)])
+    lista = ttk.Treeview(panel, style="Catalogo.Treeview", show="tree", selectmode="browse", height=5)
+    lista.column("#0", width=250, minwidth=220)
+    lista.grid(row=0, column=0, sticky="nsew")
+    scroll = ttk.Scrollbar(panel, command=lista.yview)
+    scroll.grid(row=0, column=1, sticky="ns")
+    lista.configure(yscrollcommand=scroll.set)
+    ficha = tk.Frame(panel, bg=blanco, padx=20, pady=16)
+    ficha.grid(row=0, column=2, sticky="nsew")
+    seccion = etiqueta(ficha, "", 10, verde, "bold")
+    seccion.pack(anchor="w")
+    titulo = etiqueta(ficha, "", 16, tinta, "bold")
+    titulo.pack(fill="x", pady=(4, 8))
+    descripcion = etiqueta(ficha, "", 11, tenue)
+    descripcion.pack(fill="x")
+    estado = etiqueta(ficha, "", 10, verde)
+    estado.pack(fill="x", pady=12)
+
+    def ajustar(evento):
+        for campo in (titulo, descripcion, estado):
+            campo.configure(wraplength=max(150, evento.width - 45))
+
+    ficha.bind("<Configure>", ajustar)
+    herramientas = {str(h.id_num): h for h in CATALOGO}
+    opciones = {str(i): (categoria, nombre) for categoria, items in SECCIONES.items()
+                for i, nombre in items.items()}
+
+    def seleccion():
+        return herramientas.get(lista.focus()) if lista.selection() else None
+
+    def mostrar(evento=None):
+        h = seleccion()
+        if not h:
+            seccion.configure(text="")
+            titulo.configure(text="Sin resultados")
+            descripcion.configure(text="Prueba otra búsqueda o cambia de categoría.")
+            estado.configure(text="")
+            abrir.configure(state="disabled")
+            carpeta.configure(state="disabled")
+            return
+        categoria, nombre = opciones[str(h.id_num)]
+        seccion.configure(text=categoria.upper())
+        titulo.configure(text=nombre)
+        descripcion.configure(text=h.descripcion)
+        faltan = [d for d in h.obtener_dependencias_faltantes() if d != "streamlit"]
+        mensaje = "Faltan paquetes · " + ", ".join(faltan) if faltan else "Paquetes disponibles"
+        existe = h.existe_archivo()
+        estado.configure(text=mensaje if existe else "No se encuentra el archivo del programa",
+                         fg=verde if existe and not faltan else "#925411")
+        abrir.configure(state="normal" if existe else "disabled")
+        carpeta.configure(state="normal" if h.ruta_absoluta.parent.is_dir() else "disabled")
+
+    def ejecutar(ruta):
+        try:
+            if not ruta.is_file():
+                raise FileNotFoundError(str(ruta))
+            abrir_programa(ruta)
+        except OSError as error:
+            messagebox.showerror("No se pudo abrir el programa", str(error), parent=ventana)
+
+    def iniciar(evento=None):
+        h = seleccion()
+        if h and h.existe_archivo():
+            ejecutar(h.ruta_absoluta)
+
+    def abrir_carpeta():
+        h = seleccion()
+        if not h:
+            return
+        ruta = str(h.ruta_absoluta.parent)
+        try:
+            if os.name == "nt":
+                os.startfile(ruta)
+            else:
+                subprocess.Popen(["open" if sys.platform == "darwin" else "xdg-open", ruta])
+        except OSError as error:
+            messagebox.showerror("No se pudo abrir la carpeta", str(error), parent=ventana)
+
+    abrir = boton(ficha, "Abrir programa", iniciar, True)
+    abrir.pack(side="bottom", fill="x")
+    carpeta = boton(ficha, "Abrir carpeta", abrir_carpeta)
+    carpeta.pack(side="bottom", fill="x", pady=5)
+
+    def filtrar(*_):
+        anterior = lista.focus()
+        lista.delete(*lista.get_children())
+        palabras = normalizar(consulta.get()).split()
+        for clave, (categoria, nombre) in opciones.items():
+            if grupo.get() not in ("Todas", categoria):
+                continue
+            h = herramientas[clave]
+            contenido = normalizar(" ".join((nombre, h.nombre, h.archivo, h.descripcion)))
+            if all(p in contenido for p in palabras):
+                lista.insert("", "end", iid=clave, text=nombre)
+        filas = lista.get_children()
+        cantidad.configure(text=f"{len(filas)} de {len(opciones)}")
+        if filas:
+            clave = anterior if anterior in filas else filas[0]
+            lista.focus(clave)
+            lista.selection_set(clave)
+            lista.see(clave)
+        mostrar()
+
+    lista.bind("<<TreeviewSelect>>", mostrar)
+    lista.bind("<Double-1>", lambda e: iniciar() if lista.identify_row(e.y) else None)
+    lista.bind("<Return>", iniciar)
+    entrada.bind("<Return>", iniciar)
+    ventana.bind("<Control-f>", lambda e: entrada.focus_set())
+    ventana.bind("<Escape>", lambda e: consulta.set(""))
+    ventana.bind("<FocusIn>", lambda e: mostrar() if e.widget == ventana else None)
+    consulta.trace_add("write", filtrar)
+    grupo.trace_add("write", filtrar)
+    filtrar()
+    entrada.focus_set()
+
+
 def main():
-    if is_running_in_streamlit():
+    if "streamlit" in sys.modules and is_running_in_streamlit():
         run_streamlit_dashboard()
         return
+
+    if len(sys.argv) == 1:
+        try:
+            import tkinter as tk
+            ventana = tk.Tk()
+        except (ImportError, RuntimeError) as error:
+            print(f"No se pudo iniciar el escritorio. Abriendo la consola. {error}")
+        except tk.TclError as error:
+            print(f"No hay pantalla disponible. Abriendo la consola. {error}")
+        else:
+            escritorio(ventana)
+            ventana.mainloop()
+            return
 
     # Soporte para argumentos de línea de comandos directos:
     # Ejemplos:
@@ -776,7 +1088,7 @@ def main():
             sys.exit(0)
         elif arg in ("--list", "-l", "list"):
             for h in CATALOGO:
-                badge = "[CLI + Web]" if h.soporta_web else "[CLI]"
+                badge = etiqueta_interfaz(h)
                 print(f"[{h.id_num:2d}] {h.nombre} ({h.archivo}) {badge}")
             sys.exit(0)
         elif arg.isdigit():
@@ -787,19 +1099,18 @@ def main():
                     sys.exit(0)
             print(f"[!] No existe herramienta con ID: {id_arg}")
             sys.exit(1)
-        else:
+        elif arg != "--cli":
             # Buscar por coincidencia en nombre o archivo
             for h in CATALOGO:
                 if arg in h.archivo.lower() or arg in h.nombre.lower():
                     ejecutar_herramienta(h)
                     sys.exit(0)
 
-    # Modo interactivo por defecto
-    # Modo interactivo de consola por defecto
+    # Modo interactivo de consola
     try:
         while True:
             mostrar_menu_principal()
-            eleccion = solicitar_entrada(f"{VERDE}{NEGRITA}Seleccione una opción (1-18, W, B, D, I, 0): {RESET}").strip().upper()
+            eleccion = solicitar_entrada(f"{VERDE}{NEGRITA}Seleccione una opción (1-{len(CATALOGO)}, W, B, D, I, 0): {RESET}").strip().upper()
 
             if eleccion in ("0", "Q", "SALIR", "EXIT", ""):
                 print("\nSaliendo del Centro de Control. ¡Hasta luego!\n")

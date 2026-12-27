@@ -80,6 +80,11 @@ Pillow>=10.0.0
 # Archivo: Kit_herramientas/Juntador_pdf/Juntador_pdfs.py
 pypdf>=4.0.0
 
+# [PROGRAMA: Compresor Profesional de Documentos PDF]
+# Archivo: Kit_herramientas/Compresor_pdf/Compresor_pdfs.py
+pymupdf>=1.24.0
+streamlit>=1.30.0
+
 # [PROGRAMA: Generador de Audio por Texto (TTS)]
 # Archivo: Kit_herramientas/Genera_y_poner_audio_por_texto.py
 gTTS>=2.5.0
@@ -87,6 +92,10 @@ gTTS>=2.5.0
 # [PROGRAMA: Escritor Automatizado de Mensajes (Auto-Typer Kernel C-Speed)]
 # Archivo: Kit_herramientas/Escribir_mensajes.py
 keyboard>=0.13.5
+
+# [PROGRAMA: Enter automático]
+# Archivo: Programas_para_curiosidad/TEST.py
+pynput>=1.7.6
 
 # ==============================================================================
 # PROGRAMAS QUE NO REQUIEREN DEPENDENCIAS EXTERNAS (BIBLIOTECA ESTÁNDAR):

@@ -9,15 +9,18 @@ from PIL.ExifTags import TAGS, GPSTAGS
 if os.name == "nt":
     os.system("")
 
-CYAN = "\033[96m"
-VERDE = "\033[92m"
-AMARILLO = "\033[93m"
-ROJO = "\033[91m"
-MAGENTA = "\033[95m"
-AZUL = "\033[94m"
-BLANCO = "\033[97m"
+# Paleta de terminal. Respeta NO_COLOR y los informes redirigidos.
+CYAN = "\033[38;2;66;204;186m"
+VERDE = "\033[38;2;113;207;158m"
+AMARILLO = "\033[38;2;240;186;101m"
+ROJO = "\033[38;2;245;125;133m"
+MAGENTA = "\033[38;2;140;169;221m"
+AZUL = "\033[38;2;103;143;171m"
+BLANCO = "\033[39m"
 NEGRITA = "\033[1m"
 RESET = "\033[0m"
+if "NO_COLOR" in os.environ or not getattr(sys.stdout, "isatty", lambda: False)():
+    CYAN = VERDE = AMARILLO = ROJO = MAGENTA = AZUL = BLANCO = NEGRITA = RESET = ""
 
 
 def is_running_in_streamlit() -> bool:
@@ -211,11 +214,10 @@ def mostrar_metadatos_sensibles(ruta):
         print(f"\n{AMARILLO}[-] No se encontraron metadatos en la imagen o el formato no contiene metadatos legibles.{RESET}")
         return
 
-    print(f"\n{AZUL}{NEGRITA}╔════════════════════════════════════════════════════════════════════════════════════╗{RESET}")
-    print(f"{AZUL}{NEGRITA}║                   🔍 REPORTE DE METADATOS SENSIBLES                                ║{RESET}")
-    print(f"{AZUL}{NEGRITA}╚════════════════════════════════════════════════════════════════════════════════════╝{RESET}")
+    print()
+    print(f"  {CYAN}{NEGRITA}REPORTE DE METADATOS SENSIBLES{RESET}")
     print(f"  {CYAN}📁 Archivo:{RESET} {ruta}")
-    print(f"{AZUL}╠════════════════════════════════════════════════════════════════════════════════════╣{RESET}")
+    print(f"  {AZUL}{'─' * 54}{RESET}")
 
     marca = datos.get("Make", "No registrado")
     modelo = datos.get("Model", "No registrado")
@@ -269,9 +271,8 @@ def mostrar_todos_metadatos(ruta):
         print(f"\n{AMARILLO}[-] No se encontraron metadatos en la imagen.{RESET}")
         return
 
-    print(f"\n{AZUL}{NEGRITA}╔════════════════════════════════════════════════════════════════════════════════════╗{RESET}")
-    print(f"{AZUL}{NEGRITA}║                   📋 VOLCADO COMPLETO DE METADATOS                                 ║{RESET}")
-    print(f"{AZUL}{NEGRITA}╚════════════════════════════════════════════════════════════════════════════════════╝{RESET}")
+    print()
+    print(f"  {CYAN}{NEGRITA}VOLCADO COMPLETO DE METADATOS{RESET}")
     for clave, valor in datos.items():
         if clave == "GPSInfo" and isinstance(valor, dict):
             print(f"\n  {MAGENTA}{NEGRITA}── Información GPS Detallada ──{RESET}")
@@ -562,38 +563,45 @@ def run_streamlit_ui():
         layout="wide",
         initial_sidebar_state="expanded",
     )
-
-    st.markdown(
-        """
+    st.markdown("""
         <style>
-        .main-header {
-            font-size: 2.2rem;
-            font-weight: 700;
-            color: #1E88E5;
-            margin-bottom: 0.2rem;
+        [data-testid="stMain"], .main {
+            background: linear-gradient(#8098c014, #8098c008);
         }
-        .sub-header {
-            font-size: 1.05rem;
-            color: #666;
-            margin-bottom: 1.5rem;
+        [data-testid="stAppViewContainer"] h1 {
+            background: linear-gradient(110deg, #17243B, #176B61);
+            color: white;
+            font-size: clamp(1.45rem, 3vw, 2.1rem);
+            letter-spacing: -.025em;
+            border-radius: 16px;
+            padding: 1.2rem 1.5rem;
         }
-        .metric-card {
-            background-color: #f8f9fa;
-            border-left: 4px solid #1E88E5;
-            padding: 12px;
-            border-radius: 6px;
-            margin-bottom: 10px;
+        [data-testid="stSidebar"] { border-right: 1px solid #8195ad40; }
+        [data-testid="stMetric"], [data-testid="stFileUploaderDropzone"] {
+            background: #729aab12;
+            border: 1px solid #8195ad55;
+            border-radius: 14px;
+            padding: 1rem;
         }
+        [data-testid="stFileUploaderDropzone"] { border-style: dashed; }
+        button[kind="primary"]:enabled, button[kind="primaryFormSubmit"]:enabled {
+            background: #176B61;
+            border-color: #176B61;
+            color: white;
+        }
+        button[kind="primary"]:enabled:hover { background: #10534c; }
+        button[role="tab"][aria-selected="true"] {
+            background: #176B61;
+            color: white;
+            border-radius: 9px 9px 0 0;
+            padding-inline: .85rem;
+        }
+        [data-baseweb="tab-highlight"] { background: #41ad9c; }
         </style>
-        """,
-        unsafe_allow_html=True,
-    )
+    """, unsafe_allow_html=True)
 
-    st.markdown('<div class="main-header">📷 Gestor y Modificador de Metadatos EXIF</div>', unsafe_allow_html=True)
-    st.markdown(
-        '<div class="sub-header">Inspecciona geolocalización GPS, añade metadatos forenses y sanitiza imágenes para proteger tu privacidad.</div>',
-        unsafe_allow_html=True,
-    )
+    st.title("Metadatos EXIF")
+    st.caption("Inspecciona geolocalización GPS, añade metadatos forenses y sanitiza imágenes para proteger tu privacidad.")
 
     tab_inspeccionar, tab_modificar, tab_sanitizar = st.tabs([
         "🔍 Inspeccionar y Auditar",
@@ -843,7 +851,7 @@ def run_streamlit_ui():
                     key="fmt_san",
                 )
 
-                if st.button("🧼 Limpiar y Eliminar Metadatos Ahora"):
+                if st.button("Eliminar metadatos", type="primary"):
                     if "PNG" in formato_san:
                         target_fmt = "PNG"
                         ext_f = ".png"
@@ -877,18 +885,17 @@ def run_streamlit_ui():
 # ==============================================================================
 def menu():
     while True:
-        print(f"\n{AZUL}{NEGRITA}╔════════════════════════════════════════════════════════════════════════════════════╗{RESET}")
-        print(f"{AZUL}{NEGRITA}║                   🖼️  GESTOR Y MODIFICADOR DE METADATOS EXIF                       ║{RESET}")
-        print(f"{AZUL}{NEGRITA}╚════════════════════════════════════════════════════════════════════════════════════╝{RESET}")
-        print(f"{AZUL}╠════════════════════════════════════════════════════════════════════════════════════╣{RESET}")
-        print(f"║  {VERDE}[1]{RESET} {BLANCO}🔍 Analizar metadatos sensibles (GPS, Cámara, Autor, Fecha){RESET}          ║")
-        print(f"║  {VERDE}[2]{RESET} {BLANCO}🧹 Sanitizar imagen (Crear copia limpia sin metadatos){RESET}               ║")
-        print(f"║  {VERDE}[3]{RESET} {BLANCO}✍️  Añadir o modificar metadatos a una imagen{RESET}                         ║")
-        print(f"║  {VERDE}[4]{RESET} {BLANCO}⚡ Flujo completo (Analizar, Sanitizar y Verificar){RESET}                 ║")
-        print(f"║  {CYAN}[5]{RESET} {BLANCO}📋 Ver todos los metadatos crudos (Volcado completo){RESET}                ║")
-        print(f"║  {MAGENTA}[6]{RESET} {BLANCO}🌐 Iniciar Interfaz Gráfica Web (Streamlit){RESET}                          ║")
-        print(f"║  {ROJO}[7]{RESET} {BLANCO}🚪 Salir del programa{RESET}                                                ║")
-        print(f"{AZUL}╚════════════════════════════════════════════════════════════════════════════════════╝{RESET}\n")
+        print()
+        print(f"  {CYAN}{NEGRITA}GESTOR Y MODIFICADOR DE METADATOS EXIF{RESET}")
+        print(f"  {AZUL}{'─' * 54}{RESET}")
+        print(f"  {CYAN}{NEGRITA} 1{RESET}   Analizar metadatos sensibles (GPS, Cámara, Autor, Fecha){RESET}")
+        print(f"  {CYAN}{NEGRITA} 2{RESET}   Sanitizar imagen (Crear copia limpia sin metadatos){RESET}")
+        print(f"  {CYAN}{NEGRITA} 3{RESET}   Añadir o modificar metadatos a una imagen{RESET}")
+        print(f"  {CYAN}{NEGRITA} 4{RESET}   Flujo completo (Analizar, Sanitizar y Verificar){RESET}")
+        print(f"  {CYAN}{NEGRITA} 5{RESET}   Ver todos los metadatos crudos (Volcado completo){RESET}")
+        print(f"  {CYAN}{NEGRITA} 6{RESET}   Iniciar Interfaz Gráfica Web (Streamlit){RESET}")
+        print(f"  {CYAN}{NEGRITA} 7{RESET}   Salir del programa{RESET}")
+        print()
 
         opcion = input(f"{VERDE}{NEGRITA}Seleccione una opción (1-7): {RESET}").strip()
 

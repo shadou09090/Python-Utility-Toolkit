@@ -10,15 +10,18 @@ from datetime import datetime
 if os.name == "nt":
     os.system("")
 
-CYAN = "\033[96m"
-VERDE = "\033[92m"
-AMARILLO = "\033[93m"
-ROJO = "\033[91m"
-MAGENTA = "\033[95m"
-AZUL = "\033[94m"
-BLANCO = "\033[97m"
+# Paleta de terminal. Respeta NO_COLOR y los informes redirigidos.
+CYAN = "\033[38;2;66;204;186m"
+VERDE = "\033[38;2;113;207;158m"
+AMARILLO = "\033[38;2;240;186;101m"
+ROJO = "\033[38;2;245;125;133m"
+MAGENTA = "\033[38;2;140;169;221m"
+AZUL = "\033[38;2;103;143;171m"
+BLANCO = "\033[39m"
 NEGRITA = "\033[1m"
 RESET = "\033[0m"
+if "NO_COLOR" in os.environ or not getattr(sys.stdout, "isatty", lambda: False)():
+    CYAN = VERDE = AMARILLO = ROJO = MAGENTA = AZUL = BLANCO = NEGRITA = RESET = ""
 
 CONFIG_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config_descarga.json")
 EXTS_VALIDAS = {".mp4", ".mp3", ".m4a", ".wav", ".webm", ".mkv", ".avi", ".flv"}
@@ -333,9 +336,8 @@ def mostrar_biblioteca():
     archivos = listar_archivos_descargados()
     ruta_act = obtener_ruta_descargas()
 
-    print(f"\n{AZUL}{NEGRITA}╔════════════════════════════════════════════════════════════════════════════════════╗{RESET}")
-    print(f"{AZUL}{NEGRITA}║                   📂 BIBLIOTECA DE CONTENIDOS DESCARGADOS                          ║{RESET}")
-    print(f"{AZUL}{NEGRITA}╚════════════════════════════════════════════════════════════════════════════════════╝{RESET}")
+    print()
+    print(f"  {CYAN}{NEGRITA}BIBLIOTECA DE CONTENIDOS DESCARGADOS{RESET}")
     print(f"{CYAN}📁 Carpeta actual:{RESET} {ruta_act}")
     print(f"{CYAN}📊 Total de archivos encontrados:{RESET} {len(archivos)}\n")
 
@@ -372,9 +374,8 @@ def mostrar_ruta_actual():
     archivos = listar_archivos_descargados(ruta_act)
     total_bytes = sum(a["tamano_bytes"] for a in archivos)
 
-    print(f"\n{AZUL}{NEGRITA}╔════════════════════════════════════════════════════════════════════════════════════╗{RESET}")
-    print(f"{AZUL}{NEGRITA}║                       📍 RUTA DE DESCARGA ACTIVA                                    ║{RESET}")
-    print(f"{AZUL}{NEGRITA}╚════════════════════════════════════════════════════════════════════════════════════╝{RESET}")
+    print()
+    print(f"  {CYAN}{NEGRITA}RUTA DE DESCARGA ACTIVA{RESET}")
     print(f"\n{BLANCO}{NEGRITA}Ruta activa actual:{RESET}\n  👉 {VERDE}{ruta_act}{RESET}")
     print(f"\n{BLANCO}{NEGRITA}Ruta predeterminada original:{RESET}\n  👉 {CYAN}{ruta_def}{RESET}")
     print(f"\n{CYAN}Total de archivos en esta carpeta:{RESET} {len(archivos)}")
@@ -397,9 +398,8 @@ def gestionar_ruta_descarga():
         ruta_act = obtener_ruta_descargas()
         ruta_def = obtener_ruta_predeterminada()
 
-        print(f"\n{AZUL}{NEGRITA}╔════════════════════════════════════════════════════════════════════════════════════╗{RESET}")
-        print(f"{AZUL}{NEGRITA}║                   ⚙️ CONFIGURACIÓN DE RUTA DE DESCARGA                              ║{RESET}")
-        print(f"{AZUL}{NEGRITA}╚════════════════════════════════════════════════════════════════════════════════════╝{RESET}")
+        print()
+        print(f"  {CYAN}{NEGRITA}CONFIGURACIÓN DE RUTA DE DESCARGA{RESET}")
         print(f"\n{CYAN}Ruta activa actual:{RESET} {VERDE}{ruta_act}{RESET}")
         print(f"{CYAN}Ruta predeterminada:{RESET} {BLANCO}{ruta_def}{RESET}\n")
         print(f"  {VERDE}[1]{RESET} {BLANCO}Ingresar nueva ruta de descarga personalizada{RESET}")
@@ -433,19 +433,18 @@ def menu():
         limpiar_pantalla()
         ruta_act = obtener_ruta_descargas()
 
-        print(f"{AZUL}{NEGRITA}╔════════════════════════════════════════════════════════════════════════════════════╗{RESET}")
-        print(f"{AZUL}{NEGRITA}║         🎬 DESCARGADOR PROFESIONAL DE YOUTUBE & AUDIO (YT-DLP)                     ║{RESET}")
-        print(f"{AZUL}{NEGRITA}╚════════════════════════════════════════════════════════════════════════════════════╝{RESET}")
+        print()
+        print(f"  {CYAN}{NEGRITA}DESCARGADOR PROFESIONAL DE YOUTUBE & AUDIO (YT-DLP){RESET}")
         print(f"  {CYAN}📍 Guardando en:{RESET} {BLANCO}{ruta_act}{RESET}")
-        print(f"{AZUL}╠════════════════════════════════════════════════════════════════════════════════════╣{RESET}")
-        print(f"║  {VERDE}[1]{RESET} {BLANCO}{NEGRITA}📥 Descargar Video o Audio Individual (Elegir formato){RESET}                        ║")
-        print(f"║  {VERDE}[2]{RESET} {BLANCO}{NEGRITA}📑 Descargar Playlist Completa (Elegir formato){RESET}                                ║")
-        print(f"║  {CYAN}[3]{RESET} {BLANCO}📂 Ver y Reproducir Archivos Descargados{RESET}                                      ║")
-        print(f"║  {CYAN}[4]{RESET} {BLANCO}📍 Ver Información de la Ruta de Guardado{RESET}                                    ║")
-        print(f"║  {AMARILLO}[5]{RESET} {BLANCO}⚙️  Cambiar Ruta de Descarga / Restaurar Predeterminada{RESET}                       ║")
-        print(f"║  {MAGENTA}[6]{RESET} {BLANCO}🌐 Iniciar Interfaz Gráfica Web (Streamlit){RESET}                                  ║")
-        print(f"║  {ROJO}[0]{RESET} {BLANCO}🚪 Salir del Programa{RESET}                                                       ║")
-        print(f"{AZUL}╚════════════════════════════════════════════════════════════════════════════════════╝{RESET}\n")
+        print(f"  {AZUL}{'─' * 54}{RESET}")
+        print(f"  {CYAN}{NEGRITA} 1{RESET}   Descargar Video o Audio Individual (Elegir formato){RESET}")
+        print(f"  {CYAN}{NEGRITA} 2{RESET}   Descargar Playlist Completa (Elegir formato){RESET}")
+        print(f"  {CYAN}{NEGRITA} 3{RESET}   Ver y Reproducir Archivos Descargados{RESET}")
+        print(f"  {CYAN}{NEGRITA} 4{RESET}   Ver Información de la Ruta de Guardado{RESET}")
+        print(f"  {CYAN}{NEGRITA} 5{RESET}   Cambiar Ruta de Descarga / Restaurar Predeterminada{RESET}")
+        print(f"  {CYAN}{NEGRITA} 6{RESET}   Iniciar Interfaz Gráfica Web (Streamlit){RESET}")
+        print(f"  {CYAN}{NEGRITA} 0{RESET}   Salir del Programa{RESET}")
+        print()
 
         opcion = input(f"{VERDE}{NEGRITA}Seleccione una opción (0-6): {RESET}").strip()
 
@@ -506,35 +505,45 @@ def run_streamlit_ui():
         layout="wide",
         initial_sidebar_state="expanded",
     )
-
-    st.markdown(
-        """
+    st.markdown("""
         <style>
-        .main-header {
-            font-size: 2.2rem;
-            font-weight: 700;
-            color: #FF0000;
-            margin-bottom: 0.2rem;
+        [data-testid="stMain"], .main {
+            background: linear-gradient(#8098c014, #8098c008);
         }
-        .sub-header {
-            font-size: 1.05rem;
-            color: #666;
-            margin-bottom: 1.5rem;
+        [data-testid="stAppViewContainer"] h1 {
+            background: linear-gradient(110deg, #17243B, #176B61);
+            color: white;
+            font-size: clamp(1.45rem, 3vw, 2.1rem);
+            letter-spacing: -.025em;
+            border-radius: 16px;
+            padding: 1.2rem 1.5rem;
         }
-        .card-descarga {
-            background-color: #FAFAFA;
-            border: 1px solid #E0E0E0;
-            border-radius: 8px;
-            padding: 16px;
-            margin-bottom: 12px;
+        [data-testid="stSidebar"] { border-right: 1px solid #8195ad40; }
+        [data-testid="stMetric"], [data-testid="stFileUploaderDropzone"] {
+            background: #729aab12;
+            border: 1px solid #8195ad55;
+            border-radius: 14px;
+            padding: 1rem;
         }
+        [data-testid="stFileUploaderDropzone"] { border-style: dashed; }
+        button[kind="primary"]:enabled, button[kind="primaryFormSubmit"]:enabled {
+            background: #176B61;
+            border-color: #176B61;
+            color: white;
+        }
+        button[kind="primary"]:enabled:hover { background: #10534c; }
+        button[role="tab"][aria-selected="true"] {
+            background: #176B61;
+            color: white;
+            border-radius: 9px 9px 0 0;
+            padding-inline: .85rem;
+        }
+        [data-baseweb="tab-highlight"] { background: #41ad9c; }
         </style>
-        """,
-        unsafe_allow_html=True,
-    )
+    """, unsafe_allow_html=True)
 
-    st.markdown('<div class="main-header">🎬 Descargador de YouTube & Reproductor Multimedia</div>', unsafe_allow_html=True)
-    st.markdown('<div class="sub-header">Descarga videos y pistas de audio en múltiples formatos, gestiona tus rutas y reproduce tu biblioteca local.</div>', unsafe_allow_html=True)
+    st.title("Descargas de YouTube")
+    st.caption("Descarga videos y pistas de audio en múltiples formatos, gestiona tus rutas y reproduce tu biblioteca local.")
 
     tab_descarga, tab_biblioteca, tab_rutas = st.tabs([
         "📥 Nueva Descarga",

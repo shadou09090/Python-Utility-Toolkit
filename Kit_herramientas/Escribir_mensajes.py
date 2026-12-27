@@ -12,15 +12,18 @@ except ImportError:
 if os.name == "nt":
     os.system("")
 
-CYAN = "\033[96m"
-VERDE = "\033[92m"
-AMARILLO = "\033[93m"
-ROJO = "\033[91m"
-MAGENTA = "\033[95m"
-AZUL = "\033[94m"
-BLANCO = "\033[97m"
+# Paleta de terminal. Respeta NO_COLOR y los informes redirigidos.
+CYAN = "\033[38;2;66;204;186m"
+VERDE = "\033[38;2;113;207;158m"
+AMARILLO = "\033[38;2;240;186;101m"
+ROJO = "\033[38;2;245;125;133m"
+MAGENTA = "\033[38;2;140;169;221m"
+AZUL = "\033[38;2;103;143;171m"
+BLANCO = "\033[39m"
 NEGRITA = "\033[1m"
 RESET = "\033[0m"
+if "NO_COLOR" in os.environ or not getattr(sys.stdout, "isatty", lambda: False)():
+    CYAN = VERDE = AMARILLO = ROJO = MAGENTA = AZUL = BLANCO = NEGRITA = RESET = ""
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 
@@ -193,9 +196,8 @@ def iniciar_escritura():
 
 
 def mostrar_info_tecnica():
-    print(f"\n{AZUL}{NEGRITA}╔════════════════════════════════════════════════════════════════════════════════════╗{RESET}")
-    print(f"{AZUL}{NEGRITA}║                   ℹ️ INFORMACIÓN TÉCNICA - MOTOR SENDINPUT C                       ║{RESET}")
-    print(f"{AZUL}{NEGRITA}╚════════════════════════════════════════════════════════════════════════════════════╝{RESET}")
+    print()
+    print(f"  {CYAN}{NEGRITA}ℹ️ INFORMACIÓN TÉCNICA - MOTOR SENDINPUT C{RESET}")
     print(f"""
   {BLANCO}{NEGRITA}¿Cómo funciona este inyector?{RESET}
   A diferencia de bibliotecas de simulación de teclado tradicionales como pyautogui
@@ -214,15 +216,14 @@ def mostrar_info_tecnica():
 
 def main():
     while True:
-        print(f"\n{AZUL}{NEGRITA}╔════════════════════════════════════════════════════════════════════════════════════╗{RESET}")
-        print(f"{AZUL}{NEGRITA}║                   ⌨️ ESCRITOR AUTOMATIZADO DE MENSAJES (AUTO-TYPER C)             ║{RESET}")
-        print(f"{AZUL}{NEGRITA}╚════════════════════════════════════════════════════════════════════════════════════╝{RESET}")
+        print()
+        print(f"  {CYAN}{NEGRITA}ESCRITOR AUTOMATIZADO DE MENSAJES (AUTO-TYPER C){RESET}")
         print(f"  {CYAN}⚡ Motor:{RESET} Windows user32.dll (SendInput Nativo C) | {CYAN}Freno de emergencia:{RESET} [ESC]")
-        print(f"{AZUL}╠════════════════════════════════════════════════════════════════════════════════════╣{RESET}")
-        print(f"║  {VERDE}[1]{RESET} {BLANCO}⚡ Configurar e iniciar ráfaga de escritura ultrarrápida{RESET}                 ║")
-        print(f"║  {CYAN}[2]{RESET} {BLANCO}ℹ️  Ver información técnica de arquitectura del inyector C{RESET}               ║")
-        print(f"║  {ROJO}[0]{RESET} {BLANCO}🚪 Salir del programa{RESET}                                                 ║")
-        print(f"{AZUL}╚════════════════════════════════════════════════════════════════════════════════════╝{RESET}\n")
+        print(f"  {AZUL}{'─' * 54}{RESET}")
+        print(f"  {CYAN}{NEGRITA} 1{RESET}   Configurar e iniciar ráfaga de escritura ultrarrápida{RESET}")
+        print(f"  {CYAN}{NEGRITA} 2{RESET}   ℹ️  Ver información técnica de arquitectura del inyector C{RESET}")
+        print(f"  {CYAN}{NEGRITA} 0{RESET}   Salir del programa{RESET}")
+        print()
 
         opcion = input(f"{VERDE}{NEGRITA}Seleccione una opción (0-2): {RESET}").strip()
 

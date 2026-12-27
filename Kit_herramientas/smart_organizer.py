@@ -10,15 +10,18 @@ from datetime import datetime
 if os.name == "nt":
     os.system("")
 
-CYAN = "\033[96m"
-VERDE = "\033[92m"
-AMARILLO = "\033[93m"
-ROJO = "\033[91m"
-MAGENTA = "\033[95m"
-AZUL = "\033[94m"
-BLANCO = "\033[97m"
+# Paleta de terminal. Respeta NO_COLOR y los informes redirigidos.
+CYAN = "\033[38;2;66;204;186m"
+VERDE = "\033[38;2;113;207;158m"
+AMARILLO = "\033[38;2;240;186;101m"
+ROJO = "\033[38;2;245;125;133m"
+MAGENTA = "\033[38;2;140;169;221m"
+AZUL = "\033[38;2;103;143;171m"
+BLANCO = "\033[39m"
 NEGRITA = "\033[1m"
 RESET = "\033[0m"
+if "NO_COLOR" in os.environ or not getattr(sys.stdout, "isatty", lambda: False)():
+    CYAN = VERDE = AMARILLO = ROJO = MAGENTA = AZUL = BLANCO = NEGRITA = RESET = ""
 
 CATEGORIES = {
     "Documentos": {".pdf", ".docx", ".doc", ".txt", ".xlsx", ".xls", ".pptx", ".ppt", ".csv", ".tex", ".md", ".epub"},
@@ -177,13 +180,12 @@ def clear_screen():
 
 
 def print_header(current_dir: Path, history_count: int, pending_count: int):
-    print(f"{AZUL}{NEGRITA}╔════════════════════════════════════════════════════════════════════════════════════╗{RESET}")
-    print(f"{AZUL}{NEGRITA}║                   🗂️  ORGANIZADOR INTELIGENTE DE DIRECTORIOS                       ║{RESET}")
-    print(f"{AZUL}{NEGRITA}╚════════════════════════════════════════════════════════════════════════════════════╝{RESET}")
+    print()
+    print(f"  {CYAN}{NEGRITA}ORGANIZADOR INTELIGENTE DE DIRECTORIOS{RESET}")
     print(f"  {CYAN}📍 Ruta activa         :{RESET} {VERDE}{current_dir}{RESET}")
     print(f"  {CYAN}📄 Archivos sin ordenar:{RESET} {AMARILLO if pending_count else VERDE}{pending_count} pendientes{RESET}")
     print(f"  {CYAN}📜 Lotes para deshacer :{RESET} {BLANCO}{history_count} en historial{RESET}")
-    print(f"{AZUL}╠════════════════════════════════════════════════════════════════════════════════════╣{RESET}")
+    print(f"  {AZUL}{'─' * 54}{RESET}")
 
 
 def select_custom_path(current_dir: Path) -> Path:
@@ -242,6 +244,42 @@ def run_streamlit_ui():
     import streamlit as st
 
     st.set_page_config(page_title="Smart Directory Organizer", layout="wide")
+    st.markdown("""
+        <style>
+        [data-testid="stMain"], .main {
+            background: linear-gradient(#8098c014, #8098c008);
+        }
+        [data-testid="stAppViewContainer"] h1 {
+            background: linear-gradient(110deg, #17243B, #176B61);
+            color: white;
+            font-size: clamp(1.45rem, 3vw, 2.1rem);
+            letter-spacing: -.025em;
+            border-radius: 16px;
+            padding: 1.2rem 1.5rem;
+        }
+        [data-testid="stSidebar"] { border-right: 1px solid #8195ad40; }
+        [data-testid="stMetric"], [data-testid="stFileUploaderDropzone"] {
+            background: #729aab12;
+            border: 1px solid #8195ad55;
+            border-radius: 14px;
+            padding: 1rem;
+        }
+        [data-testid="stFileUploaderDropzone"] { border-style: dashed; }
+        button[kind="primary"]:enabled, button[kind="primaryFormSubmit"]:enabled {
+            background: #176B61;
+            border-color: #176B61;
+            color: white;
+        }
+        button[kind="primary"]:enabled:hover { background: #10534c; }
+        button[role="tab"][aria-selected="true"] {
+            background: #176B61;
+            color: white;
+            border-radius: 9px 9px 0 0;
+            padding-inline: .85rem;
+        }
+        [data-baseweb="tab-highlight"] { background: #41ad9c; }
+        </style>
+    """, unsafe_allow_html=True)
 
     initial_dir = Path.home() / "Downloads"
     if len(sys.argv) > 1:
@@ -252,10 +290,10 @@ def run_streamlit_ui():
     if "target_dir" not in st.session_state:
         st.session_state.target_dir = str(initial_dir.resolve())
 
-    st.title("Organizador Inteligente de Directorios")
+    st.title("Organizador de carpetas")
 
     with st.sidebar:
-        st.header("Ruta de Trabajo")
+        st.header("Carpeta de trabajo")
         quick_select = st.selectbox(
             "Accesos rápidos",
             ["Ruta personalizada", "Downloads", "Desktop", "Documents", "Directorio Actual"]
@@ -366,15 +404,15 @@ def run_cli():
         pending = organizer.scan_files()
         clear_screen()
         print_header(organizer.target_dir, len(organizer.history), len(pending))
-        print(f"║  {VERDE}[1]{RESET} {BLANCO}🗂️  Organizar directorio ahora{RESET}                                          ║")
-        print(f"║  {CYAN}[2]{RESET} {BLANCO}🔍 Simular organización (Vista previa sin mover archivos){RESET}             ║")
-        print(f"║  {MAGENTA}[3]{RESET} {BLANCO}🛡️  Modo Centinela (Monitoreo automático en tiempo real){RESET}                 ║")
-        print(f"║  {AMARILLO}[4]{RESET} {BLANCO}↩️  Deshacer la última organización{RESET}                                    ║")
-        print(f"║  {CYAN}[5]{RESET} {BLANCO}📂 Elegir o escribir la ruta a organizar{RESET}                               ║")
-        print(f"║  {MAGENTA}[6]{RESET} {BLANCO}🌐 Abrir interfaz gráfica interactiva (Streamlit Web UI){RESET}               ║")
-        print(f"║  {BLANCO}[7]{RESET} {BLANCO}📋 Ver categorías y extensiones configuradas{RESET}                           ║")
-        print(f"║  {ROJO}[0]{RESET} {BLANCO}🚪 Salir del programa{RESET}                                                 ║")
-        print(f"{AZUL}╚════════════════════════════════════════════════════════════════════════════════════╝{RESET}\n")
+        print(f"  {CYAN}{NEGRITA} 1{RESET}   Organizar directorio ahora{RESET}")
+        print(f"  {CYAN}{NEGRITA} 2{RESET}   Simular organización (Vista previa sin mover archivos){RESET}")
+        print(f"  {CYAN}{NEGRITA} 3{RESET}   Modo Centinela (Monitoreo automático en tiempo real){RESET}")
+        print(f"  {CYAN}{NEGRITA} 4{RESET}   Deshacer la última organización{RESET}")
+        print(f"  {CYAN}{NEGRITA} 5{RESET}   Elegir o escribir la ruta a organizar{RESET}")
+        print(f"  {CYAN}{NEGRITA} 6{RESET}   Abrir interfaz gráfica interactiva (Streamlit Web UI){RESET}")
+        print(f"  {CYAN}{NEGRITA} 7{RESET}   Ver categorías y extensiones configuradas{RESET}")
+        print(f"  {CYAN}{NEGRITA} 0{RESET}   Salir del programa{RESET}")
+        print()
 
         choice = input(f"  {VERDE}{NEGRITA}Seleccione una opción (0-7): {RESET}").strip()
 

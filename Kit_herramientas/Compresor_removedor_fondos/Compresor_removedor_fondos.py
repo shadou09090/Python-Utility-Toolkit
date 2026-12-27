@@ -20,15 +20,18 @@ except ImportError:
 if os.name == "nt":
     os.system("")
 
-CYAN = "\033[96m"
-VERDE = "\033[92m"
-AMARILLO = "\033[93m"
-ROJO = "\033[91m"
-MAGENTA = "\033[95m"
-AZUL = "\033[94m"
-BLANCO = "\033[97m"
+# Paleta de terminal. Respeta NO_COLOR y los informes redirigidos.
+CYAN = "\033[38;2;66;204;186m"
+VERDE = "\033[38;2;113;207;158m"
+AMARILLO = "\033[38;2;240;186;101m"
+ROJO = "\033[38;2;245;125;133m"
+MAGENTA = "\033[38;2;140;169;221m"
+AZUL = "\033[38;2;103;143;171m"
+BLANCO = "\033[39m"
 NEGRITA = "\033[1m"
 RESET = "\033[0m"
+if "NO_COLOR" in os.environ or not getattr(sys.stdout, "isatty", lambda: False)():
+    CYAN = VERDE = AMARILLO = ROJO = MAGENTA = AZUL = BLANCO = NEGRITA = RESET = ""
 
 CARPETA_SALIDA = "new images"
 SESION_REMBG = None
@@ -305,15 +308,40 @@ def ejecutar_interfaz_streamlit():
         layout="centered",
         initial_sidebar_state="collapsed"
     )
-
     st.markdown("""
         <style>
-            .stDeployButton {display: none !important;}
-            [data-testid="stDeployButton"] {display: none !important;}
-            [data-testid="stToolbar"] {visibility: hidden !important; height: 0% !important;}
-            #MainMenu {visibility: hidden !important;}
-            header {visibility: hidden !important;}
-            footer {visibility: hidden !important;}
+        [data-testid="stMain"], .main {
+            background: linear-gradient(#8098c014, #8098c008);
+        }
+        [data-testid="stAppViewContainer"] h1 {
+            background: linear-gradient(110deg, #17243B, #176B61);
+            color: white;
+            font-size: clamp(1.45rem, 3vw, 2.1rem);
+            letter-spacing: -.025em;
+            border-radius: 16px;
+            padding: 1.2rem 1.5rem;
+        }
+        [data-testid="stSidebar"] { border-right: 1px solid #8195ad40; }
+        [data-testid="stMetric"], [data-testid="stFileUploaderDropzone"] {
+            background: #729aab12;
+            border: 1px solid #8195ad55;
+            border-radius: 14px;
+            padding: 1rem;
+        }
+        [data-testid="stFileUploaderDropzone"] { border-style: dashed; }
+        button[kind="primary"]:enabled, button[kind="primaryFormSubmit"]:enabled {
+            background: #176B61;
+            border-color: #176B61;
+            color: white;
+        }
+        button[kind="primary"]:enabled:hover { background: #10534c; }
+        button[role="tab"][aria-selected="true"] {
+            background: #176B61;
+            color: white;
+            border-radius: 9px 9px 0 0;
+            padding-inline: .85rem;
+        }
+        [data-baseweb="tab-highlight"] { background: #41ad9c; }
         </style>
     """, unsafe_allow_html=True)
 
@@ -321,10 +349,9 @@ def ejecutar_interfaz_streamlit():
     def cargar_modelo_ia():
         return new_session("u2netp")
 
-    sesion_ia = cargar_modelo_ia()
     carpeta_destino = asegurar_carpeta()
 
-    st.title("Optimizador de PDFs e Imagenes")
+    st.title("Optimización de PDF e imágenes")
     st.caption(f"Todos los archivos generados se guardan automaticamente en: `{carpeta_destino}`")
 
     tab_pdf, tab_img, tab_bg, tab_lote = st.tabs([
@@ -433,7 +460,10 @@ def ejecutar_interfaz_streamlit():
         st.subheader("Eliminar el fondo de una imagen (Motor Rapido)")
         bg_file = st.file_uploader("Suba su imagen", type=["jpg", "jpeg", "png", "webp"], key="u_bg")
 
-        if bg_file and st.button("Quitar Fondo Ahora", type="primary", key="b_bg"):
+        if new_session is None:
+            st.info("Instala rembg para quitar fondos.")
+        elif bg_file and st.button("Quitar fondo", type="primary", key="b_bg"):
+            sesion_ia = cargar_modelo_ia()
             with st.spinner("Recortando fondo..."):
                 t0 = time.perf_counter()
                 nombre, _ = os.path.splitext(bg_file.name)
@@ -535,18 +565,17 @@ def menu():
     asegurar_carpeta()
     while True:
         limpiar_pantalla()
-        print(f"\n{AZUL}{NEGRITA}╔════════════════════════════════════════════════════════════════════════════════════╗{RESET}")
-        print(f"{AZUL}{NEGRITA}║         🖼️  OPTIMIZADOR DE PDFs, IMÁGENES Y RECORTE DE FONDOS POR IA               ║{RESET}")
-        print(f"{AZUL}{NEGRITA}╚════════════════════════════════════════════════════════════════════════════════════╝{RESET}")
+        print()
+        print(f"  {CYAN}{NEGRITA}OPTIMIZADOR DE PDFs, IMÁGENES Y RECORTE DE FONDOS POR IA{RESET}")
         print(f"  {CYAN}📁 Carpeta de salida:{RESET} ./{CARPETA_SALIDA}/")
-        print(f"{AZUL}╠════════════════════════════════════════════════════════════════════════════════════╣{RESET}")
-        print(f"║  {VERDE}[1]{RESET} {BLANCO}📄 Comprimir un archivo PDF{RESET}                                            ║")
-        print(f"║  {VERDE}[2]{RESET} {BLANCO}🖼️  Comprimir una Imagen (JPG, PNG, WEBP){RESET}                                ║")
-        print(f"║  {MAGENTA}[3]{RESET} {BLANCO}✂️  Quitar el fondo de una Imagen con IA (Modo Turbo){RESET}                   ║")
-        print(f"║  {CYAN}[4]{RESET} {BLANCO}📦 Comprimir carpeta completa por lotes{RESET}                                  ║")
-        print(f"║  {MAGENTA}[5]{RESET} {BLANCO}🌐 Iniciar Interfaz Gráfica Web (Streamlit){RESET}                          ║")
-        print(f"║  {ROJO}[0]{RESET} {BLANCO}🚪 Salir del programa (o presione 6){RESET}                                  ║")
-        print(f"{AZUL}╚════════════════════════════════════════════════════════════════════════════════════╝{RESET}\n")
+        print(f"  {AZUL}{'─' * 54}{RESET}")
+        print(f"  {CYAN}{NEGRITA} 1{RESET}   Comprimir un archivo PDF{RESET}")
+        print(f"  {CYAN}{NEGRITA} 2{RESET}   Comprimir una Imagen (JPG, PNG, WEBP){RESET}")
+        print(f"  {CYAN}{NEGRITA} 3{RESET}   Quitar el fondo de una Imagen con IA (Modo Turbo){RESET}")
+        print(f"  {CYAN}{NEGRITA} 4{RESET}   Comprimir carpeta completa por lotes{RESET}")
+        print(f"  {CYAN}{NEGRITA} 5{RESET}   Iniciar Interfaz Gráfica Web (Streamlit){RESET}")
+        print(f"  {CYAN}{NEGRITA} 0{RESET}   Salir del programa (o presione 6){RESET}")
+        print()
 
         opcion = input(f"{VERDE}{NEGRITA}Seleccione una opción (0-5): {RESET}").strip()
 
